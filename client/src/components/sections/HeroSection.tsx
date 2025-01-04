@@ -23,13 +23,13 @@ export default function HeroSection() {
             <path
               d="M10 10h30v30h-30z"
               fill="none"
-              stroke="currentColor"
+              stroke="rgb(148,224,252)"
               strokeWidth="0.5"
             />
-            <circle cx="25" cy="25" r="3" fill="currentColor" />
+            <circle cx="25" cy="25" r="3" fill="rgb(148,224,252)" />
             <path
               d="M25 10v12M10 25h12"
-              stroke="currentColor"
+              stroke="rgb(148,224,252)"
               strokeWidth="0.5"
             />
           </pattern>
@@ -57,7 +57,7 @@ export default function HeroSection() {
               <Button
                 variant="outline"
                 size="lg"
-                className="w-full sm:w-auto text-white hover:text-white border-white hover:border-white"
+                className="w-full sm:w-auto text-white hover:text-white border-[rgb(148,224,252)] hover:border-[rgb(148,224,252)]"
               >
                 View Our Projects
               </Button>

@@ -1,6 +1,7 @@
 {
   "variant": "professional",
-  "primary": "hsl(217, 33%, 17%)",
+  "primary": "hsl(222.2 47.4% 11.2%)",
+  "accent": "hsl(198 94% 78.4%)",
   "appearance": "light",
   "radius": 0.5
 }
