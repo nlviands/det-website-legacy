@@ -26,9 +26,9 @@ export default function Navbar() {
             <Link href="/">
               <a className="flex items-center">
                 <img 
-                  src="/attached_assets/logo from Quote Template.png"
+                  src="/attached_assets/det_logo_128.png"
                   alt="DET Logo" 
-                  className="h-12 w-auto"
+                  className="h-10 w-auto"
                 />
               </a>
             </Link>
