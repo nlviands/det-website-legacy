@@ -215,7 +215,7 @@ export default function ContactPage() {
           {/* Contact Information */}
           <div className="space-y-8">
             <h2 className="text-2xl font-bold mb-6">Contact Information</h2>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Card>
                 <CardContent className="p-6">
@@ -223,7 +223,7 @@ export default function ContactPage() {
                     <Phone className="h-5 w-5 text-primary" />
                     <div>
                       <h3 className="font-semibold">Phone</h3>
-                      <p className="text-gray-600">(555) 123-4567</p>
+                      <p className="text-gray-600">(336) 922-6351</p>
                     </div>
                   </div>
                 </CardContent>
@@ -235,7 +235,7 @@ export default function ContactPage() {
                     <Mail className="h-5 w-5 text-primary" />
                     <div>
                       <h3 className="font-semibold">Email</h3>
-                      <p className="text-gray-600">info@det.com</p>
+                      <p className="text-gray-600">info@detech.org</p>
                     </div>
                   </div>
                 </CardContent>
@@ -248,8 +248,8 @@ export default function ContactPage() {
                     <div>
                       <h3 className="font-semibold">Address</h3>
                       <p className="text-gray-600">
-                        123 Business Ave, Suite 100<br />
-                        City, ST 12345
+                        8200 Depot St.<br />
+                        Rural Hall, NC 27045
                       </p>
                     </div>
                   </div>
@@ -277,7 +277,7 @@ export default function ContactPage() {
               <CardContent className="p-6">
                 <div className="aspect-video w-full">
                   <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3022.1!2d-73.9!3d40.7!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zM40zMCcwMC4wIk4gNzPCsDU0JzAwLjAiVw!5e0!3m2!1sen!2sus!4v1620000000000!5m2!1sen!2sus"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3215.8887897790145!2d-80.29845372426755!3d36.23372647259265!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8853a5b668471b79%3A0x648c8d2b26208却!2s8200%20Depot%20St%2C%20Rural%20Hall%2C%20NC%2027045!5e0!3m2!1sen!2sus!4v1704343433183!5m2!1sen!2sus"
                     width="100%"
                     height="100%"
                     style={{ border: 0 }}
