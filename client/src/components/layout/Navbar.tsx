@@ -5,7 +5,7 @@ import {
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Menu } from "lucide-react";
+import { Menu, Zap } from "lucide-react";
 
 const navigation = [
   { name: "Home", href: "/" },
@@ -24,10 +24,16 @@ export default function Navbar() {
         <div className="flex h-16 items-center justify-between">
           <div className="flex-shrink-0">
             <Link href="/">
-              <a className="text-2xl font-bold text-primary">DET</a>
+              <a className="flex items-center gap-2">
+                {/* Placeholder logo - we'll replace this with the actual logo later */}
+                <div className="w-10 h-10 bg-primary rounded-md flex items-center justify-center">
+                  <Zap className="h-6 w-6 text-white" />
+                </div>
+                <span className="text-xl font-bold text-primary">DET</span>
+              </a>
             </Link>
           </div>
-          
+
           {/* Desktop Navigation */}
           <div className="hidden md:flex md:items-center md:space-x-8">
             {navigation.map((item) => (
