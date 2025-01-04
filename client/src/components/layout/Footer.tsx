@@ -54,15 +54,15 @@ export default function Footer() {
             <ul className="space-y-4">
               <li className="flex items-center gap-2">
                 <Phone className="h-4 w-4" />
-                <span>(555) 123-4567</span>
+                <span>(336) 922-6351</span>
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4" />
-                <span>info@det.com</span>
+                <span>info@detech.org</span>
               </li>
               <li className="flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
-                <span>123 Business Ave, Suite 100<br />City, ST 12345</span>
+                <span>8200 Depot St.<br />Rural Hall, NC 27045</span>
               </li>
             </ul>
           </div>
