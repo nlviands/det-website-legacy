@@ -43,12 +43,17 @@ export default function ServiceCards() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {services.map((service) => (
-          <Card key={service.title} className="h-full">
+          <Card 
+            key={service.title} 
+            className="h-full transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg group"
+          >
             <CardHeader>
-              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
-                <service.icon className="h-6 w-6 text-primary" />
+              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4 transition-colors duration-300 ease-in-out group-hover:bg-[rgb(148,224,252)]/20">
+                <service.icon className="h-6 w-6 text-primary transition-colors duration-300 ease-in-out group-hover:text-[rgb(148,224,252)]" />
               </div>
-              <CardTitle>{service.title}</CardTitle>
+              <CardTitle className="transition-colors duration-300 ease-in-out group-hover:text-primary">
+                {service.title}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <CardDescription>{service.description}</CardDescription>
