@@ -57,7 +57,7 @@ const services = [
     description: "Comprehensive maintenance programs and emergency repair services to keep your electrical systems running smoothly.",
     icon: Wrench,
     features: [
-      "24/7 Emergency Service",
+      "Scheduled Maintenance",
       "Preventive Maintenance",
       "System Upgrades",
       "Safety Inspections"
