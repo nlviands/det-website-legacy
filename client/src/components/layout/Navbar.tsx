@@ -24,13 +24,11 @@ export default function Navbar() {
         <div className="flex h-16 items-center justify-between">
           <div className="flex-shrink-0">
             <Link href="/">
-              <a className="flex items-center">
-                <img 
-                  src="/attached_assets/det_logo_128.png"
-                  alt="DET Logo" 
-                  className="h-10 w-auto"
-                />
-              </a>
+              <img 
+                src="/attached_assets/det_logo_128.png"
+                alt="DET Logo" 
+                className="h-10 w-auto cursor-pointer"
+              />
             </Link>
           </div>
 
@@ -38,15 +36,17 @@ export default function Navbar() {
           <div className="hidden md:flex md:items-center md:space-x-8">
             {navigation.map((item) => (
               <Link key={item.name} href={item.href}>
-                <a
-                  className={`text-sm font-medium transition-colors hover:text-primary
+                <span
+                  className={`text-sm font-medium transition-colors hover:text-primary cursor-pointer
                     ${location === item.href ? "text-primary" : "text-gray-600"}`}
                 >
                   {item.name}
-                </a>
+                </span>
               </Link>
             ))}
-            <Button size="sm">Get Quote</Button>
+            <Link href="/quote">
+              <Button size="sm">Get Quote</Button>
+            </Link>
           </div>
 
           {/* Mobile Navigation */}
@@ -61,15 +61,17 @@ export default function Navbar() {
                 <div className="flex flex-col space-y-4 mt-4">
                   {navigation.map((item) => (
                     <Link key={item.name} href={item.href}>
-                      <a
-                        className={`text-sm font-medium transition-colors hover:text-primary
+                      <span
+                        className={`text-sm font-medium transition-colors hover:text-primary cursor-pointer
                           ${location === item.href ? "text-primary" : "text-gray-600"}`}
                       >
                         {item.name}
-                      </a>
+                      </span>
                     </Link>
                   ))}
-                  <Button className="w-full">Get Quote</Button>
+                  <Link href="/quote">
+                    <Button className="w-full">Get Quote</Button>
+                  </Link>
                 </div>
               </SheetContent>
             </Sheet>
