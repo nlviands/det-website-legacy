@@ -77,11 +77,6 @@ const benefits = [
     description: "Highly trained and certified electrical professionals"
   },
   {
-    icon: Timer,
-    title: "Rapid Response",
-    description: "24/7 emergency services with quick response times"
-  },
-  {
     icon: CheckCircle,
     title: "Quality Guaranteed",
     description: "Workmanship warranty on all installations and repairs"
