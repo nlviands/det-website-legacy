@@ -153,13 +153,12 @@ export default function ServicesPage() {
 
       {/* CTA Section */}
       <div className="container mx-auto px-4 py-16 text-center">
-        <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
+        <h2 className="text-3xl font-bold mb-4">Ready to Work Together?</h2>
         <p className="text-gray-600 mb-8 max-w-2xl mx-auto">
-          Contact us today to discuss your electrical project needs and receive a
-          detailed quote from our team of experts.
+          Contact us today to discuss your electrical project needs with our team of experts.
         </p>
         <Link href="/contact">
-          <Button size="lg">Request a Quote</Button>
+          <Button size="lg">Contact Us</Button>
         </Link>
       </div>
     </div>
