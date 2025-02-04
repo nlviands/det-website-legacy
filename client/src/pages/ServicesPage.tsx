@@ -14,7 +14,6 @@ import {
   Lightbulb,
   Shield,
   Zap,
-  Timer,
   CheckCircle,
 } from "lucide-react";
 
@@ -85,9 +84,9 @@ const benefits = [
 
 export default function ServicesPage() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" id="services-page">
       {/* Hero Section */}
-      <div className="bg-primary text-white py-16">
+      <div className="bg-primary text-white py-16" id="services-hero">
         <div className="container mx-auto px-4">
           <h1 className="text-4xl font-bold mb-4">Our Services</h1>
           <p className="text-lg max-w-2xl">
@@ -98,7 +97,7 @@ export default function ServicesPage() {
       </div>
 
       {/* Services Grid */}
-      <div className="container mx-auto px-4 py-16">
+      <div className="container mx-auto px-4 py-16" id="services-grid">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {services.map((service) => (
             <Card key={service.title} className="h-full">
@@ -125,10 +124,10 @@ export default function ServicesPage() {
       </div>
 
       {/* Benefits Section */}
-      <div className="bg-gray-50 py-16">
+      <div className="bg-gray-50 py-16" id="benefits-section">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-12">Why Choose DET</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
             {benefits.map((benefit) => (
               <Card key={benefit.title} className="bg-white">
                 <CardHeader>
@@ -147,13 +146,13 @@ export default function ServicesPage() {
       </div>
 
       {/* CTA Section */}
-      <div className="container mx-auto px-4 py-16 text-center">
+      <div className="container mx-auto px-4 py-16 text-center" id="cta-section">
         <h2 className="text-3xl font-bold mb-4">Ready to Work Together?</h2>
         <p className="text-gray-600 mb-8 max-w-2xl mx-auto">
           Contact us today to discuss your electrical project needs with our team of experts.
         </p>
         <Link href="/contact">
-          <Button size="lg">Contact Us</Button>
+          <Button size="lg" data-testid="contact-cta-button">Contact Us</Button>
         </Link>
       </div>
     </div>
