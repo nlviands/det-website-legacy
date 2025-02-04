@@ -44,9 +44,6 @@ export default function Navbar() {
                 </span>
               </Link>
             ))}
-            <Link href="/quote">
-              <Button size="sm">Get Quote</Button>
-            </Link>
           </div>
 
           {/* Mobile Navigation */}
@@ -69,9 +66,6 @@ export default function Navbar() {
                       </span>
                     </Link>
                   ))}
-                  <Link href="/quote">
-                    <Button className="w-full">Get Quote</Button>
-                  </Link>
                 </div>
               </SheetContent>
             </Sheet>
