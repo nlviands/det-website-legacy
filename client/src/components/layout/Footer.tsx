@@ -18,22 +18,22 @@ export default function Footer() {
             <ul className="space-y-2">
               <li>
                 <Link href="/services">
-                  <a className="hover:text-white transition-colors">Services</a>
+                  <span className="hover:text-white transition-colors cursor-pointer">Services</span>
                 </Link>
               </li>
               <li>
                 <Link href="/projects">
-                  <a className="hover:text-white transition-colors">Projects</a>
+                  <span className="hover:text-white transition-colors cursor-pointer">Projects</span>
                 </Link>
               </li>
               <li>
                 <Link href="/careers">
-                  <a className="hover:text-white transition-colors">Careers</a>
+                  <span className="hover:text-white transition-colors cursor-pointer">Careers</span>
                 </Link>
               </li>
               <li>
                 <Link href="/contact">
-                  <a className="hover:text-white transition-colors">Contact</a>
+                  <span className="hover:text-white transition-colors cursor-pointer">Contact</span>
                 </Link>
               </li>
             </ul>
