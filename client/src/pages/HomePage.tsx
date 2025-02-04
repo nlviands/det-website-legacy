@@ -4,10 +4,16 @@ import ProjectShowcase from "@/components/sections/ProjectShowcase";
 
 export default function HomePage() {
   return (
-    <div>
-      <HeroSection />
-      <ServiceCards />
-      <ProjectShowcase />
+    <div id="home-page" className="min-h-screen">
+      <div id="home-hero">
+        <HeroSection />
+      </div>
+      <div id="home-services">
+        <ServiceCards />
+      </div>
+      <div id="home-projects">
+        <ProjectShowcase />
+      </div>
     </div>
   );
 }

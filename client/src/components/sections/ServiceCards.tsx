@@ -5,7 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Building2, Factory, Wrench, Lightbulb } from "lucide-react";
+import { Building2, Factory, Lightbulb } from "lucide-react";
 
 const services = [
   {
@@ -23,17 +23,12 @@ const services = [
     description: "Comprehensive electrical design and implementation from concept to completion.",
     icon: Lightbulb,
   },
-  {
-    title: "Maintenance & Repair",
-    description: "24/7 emergency services and preventive maintenance programs.",
-    icon: Wrench,
-  },
 ];
 
 export default function ServiceCards() {
   return (
-    <div className="container mx-auto px-4 py-16">
-      <div className="text-center mb-12">
+    <div className="container mx-auto px-4 py-16" id="home-services">
+      <div className="text-center mb-12" id="services-header">
         <h2 className="text-3xl font-bold mb-4">Our Services</h2>
         <p className="text-gray-600 max-w-2xl mx-auto">
           We provide comprehensive electrical solutions for commercial and industrial clients,
@@ -41,11 +36,12 @@ export default function ServiceCards() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6" id="services-grid">
         {services.map((service) => (
           <Card 
             key={service.title} 
             className="h-full transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-lg group"
+            data-testid={`service-card-${service.title.toLowerCase().replace(/\s+/g, '-')}`}
           >
             <CardHeader>
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4 transition-colors duration-300 ease-in-out group-hover:bg-[rgb(148,224,252)]/20">
