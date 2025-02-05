@@ -200,10 +200,9 @@ export default function CareersPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Employment Application</CardTitle>
+              <CardTitle>Contact Info</CardTitle>
               <CardDescription>
-                Please fill out all required fields. If you're still in high school,
-                focus on your educational background and any relevant skills or interests.
+                Please provide your basic contact information. This form is for us to get in touch with you; it is not an employment application. If you're currently in high school, feel free to share your educational background and any relevant skills or interests.
               </CardDescription>
             </CardHeader>
             <CardContent>
