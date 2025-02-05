@@ -61,6 +61,12 @@ export default function ContactPage() {
   const mutation = useMutation({
     mutationFn: async (values: z.infer<typeof formSchema>) => {
       console.log('🚀 Starting form submission to /api/inquiries:', values);
+      console.log('📝 Form errors:', form.formState.errors);
+
+      if (!form.formState.isValid) {
+        console.log('❌ Form is invalid');
+        throw new Error('Please fix the form errors before submitting');
+      }
 
       const payload = {
         name: values.name.trim(),
@@ -73,12 +79,11 @@ export default function ContactPage() {
       console.log('📦 Sending payload:', payload);
 
       try {
-        console.log('⏳ Making API request...');
+        console.log('⏳ Making API request to /api/inquiries...');
         const response = await fetch("/api/inquiries", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Accept": "application/json"
           },
           body: JSON.stringify(payload),
         });
@@ -125,6 +130,11 @@ export default function ContactPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     console.log('📝 Form submission started with values:', values);
+    console.log('Form State:', {
+      isDirty: form.formState.isDirty,
+      isValid: form.formState.isValid,
+      errors: form.formState.errors,
+    });
 
     if (!form.formState.isValid) {
       console.log('❌ Form validation errors:', form.formState.errors);
