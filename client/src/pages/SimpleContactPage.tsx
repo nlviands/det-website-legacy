@@ -74,39 +74,46 @@ export default function SimpleContactPage() {
     },
   });
 
+  console.log('Form validation state:', form.formState);
+
   const applicationMutation = useMutation({
     mutationFn: async (values: z.infer<typeof applicationSchema>) => {
+      console.log('Submitting application with values:', values);
       try {
         const response = await fetch("/api/applications", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            first_name: values.firstName,
-            last_name: values.lastName,
+            firstName: values.firstName,
+            lastName: values.lastName,
             email: values.email,
             phone: values.phone,
-            address: values.address,
-            city: values.city,
-            state: values.state,
-            zip_code: values.zipCode,
-            high_school: values.highSchool,
-            graduation_year: values.graduationYear,
-            is_eighteen: values.isEighteen,
-            can_work_in_us: values.canWorkInUS,
-            has_driver_license: values.hasDriverLicense,
-            reference1_name: values.reference1Name,
-            reference1_phone: values.reference1Phone,
-            reference1_relationship: values.reference1Relationship,
+            address: values.address || null,
+            city: values.city || null,
+            state: values.state || null,
+            zipCode: values.zipCode || null,
+            highSchool: values.highSchool || null,
+            graduationYear: values.graduationYear || null,
+            isEighteen: values.isEighteen || null,
+            canWorkInUS: values.canWorkInUS || null,
+            hasDriverLicense: values.hasDriverLicense || null,
+            reference1Name: values.reference1Name || null,
+            reference1Phone: values.reference1Phone || null,
+            reference1Relationship: values.reference1Relationship || null,
           }),
         });
 
         if (!response.ok) {
           const errorData = await response.json();
+          console.error('Application submission error:', errorData);
           throw new Error(errorData.message || "Failed to submit application");
         }
 
-        return await response.json();
+        const data = await response.json();
+        console.log('Application submitted successfully:', data);
+        return data;
       } catch (error) {
+        console.error('Error in applicationMutation:', error);
         if (error instanceof Error) {
           throw error;
         }
@@ -122,6 +129,7 @@ export default function SimpleContactPage() {
       setIsSubmitting(false);
     },
     onError: (error: Error) => {
+      console.error('Mutation error:', error);
       toast({
         title: "Error",
         description: error.message || "Failed to submit application. Please try again.",
@@ -132,6 +140,18 @@ export default function SimpleContactPage() {
   });
 
   function onSubmit(values: z.infer<typeof applicationSchema>) {
+    console.log('Form submission started with values:', values);
+    console.log('Form State:', {
+      isDirty: form.formState.isDirty,
+      isValid: form.formState.isValid,
+      errors: form.formState.errors,
+    });
+
+    if (!form.formState.isValid) {
+      console.log('Form validation errors:', form.formState.errors);
+      return;
+    }
+
     setIsSubmitting(true);
     applicationMutation.mutate(values);
   }

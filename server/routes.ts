@@ -160,35 +160,56 @@ app.post("/api/inquiries", async (req, res) => {
 
   app.post("/api/applications", async (req, res) => {
     try {
+      console.log('\n==== NEW APPLICATION SUBMISSION ====');
+      console.log('📨 Processing new application submission...');
+      console.log('📝 Raw request body:', JSON.stringify(req.body, null, 2));
+
+      // Validate required fields
+      const requiredFields = ['firstName', 'lastName', 'email', 'phone'];
+      const missingFields = requiredFields.filter(field => !req.body[field]);
+
+      if (missingFields.length > 0) {
+        console.error('❌ Missing required fields:', missingFields);
+        return res.status(400).json({
+          message: `Missing required fields: ${missingFields.join(', ')}`
+        });
+      }
+
       const applicationData = {
-        firstName: req.body.firstName,
-        lastName: req.body.lastName,
-        email: req.body.email,
-        phone: req.body.phone,
-        address: req.body.address || null,
-        city: req.body.city || null,
-        state: req.body.state || null,
-        zipCode: req.body.zipCode || null,
-        highSchool: req.body.highSchool || null,
-        graduationYear: req.body.graduationYear || null,
+        firstName: req.body.firstName.trim(),
+        lastName: req.body.lastName.trim(),
+        email: req.body.email.trim(),
+        phone: req.body.phone.trim(),
+        address: req.body.address?.trim() || null,
+        city: req.body.city?.trim() || null,
+        state: req.body.state?.trim() || null,
+        zipCode: req.body.zipCode?.trim() || null,
+        highSchool: req.body.highSchool?.trim() || null,
+        graduationYear: req.body.graduationYear?.trim() || null,
         isEighteen: req.body.isEighteen || null,
         canWorkInUS: req.body.canWorkInUS || null,
         hasDriverLicense: req.body.hasDriverLicense || null,
-        reference1Name: req.body.reference1Name || null,
-        reference1Phone: req.body.reference1Phone || null,
-        reference1Relationship: req.body.reference1Relationship || null,
+        reference1Name: req.body.reference1Name?.trim() || null,
+        reference1Phone: req.body.reference1Phone?.trim() || null,
+        reference1Relationship: req.body.reference1Relationship?.trim() || null,
         status: 'pending',
       };
+
+      console.log('📦 Prepared application data:', applicationData);
 
       const newApplication = await db.insert(jobApplications)
         .values(applicationData)
         .returning();
 
+      console.log('✅ Application saved successfully, id:', newApplication[0].id);
+      console.log('==== END APPLICATION SUBMISSION ====\n');
+
       res.status(201).json(newApplication[0]);
     } catch (error) {
-      console.error('Error creating application:', error);
-      res.status(500).json({ 
-        message: 'Failed to create application. Please ensure all required fields are filled correctly.' 
+      console.error('💥 Error creating application:', error);
+      res.status(500).json({
+        message: 'Failed to create application. Please ensure all required fields are filled correctly.',
+        error: error instanceof Error ? error.message : 'Unknown error'
       });
     }
   });
