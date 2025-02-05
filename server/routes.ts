@@ -23,6 +23,14 @@ export function registerRoutes(app: Express): Server {
   app.post("/api/inquiries", async (req, res) => {
     try {
       console.log('Processing new inquiry submission...');
+      console.log('Request body:', {
+        name: req.body.name,
+        email: req.body.email,
+        service: req.body.service,
+        hasCompany: !!req.body.company,
+        messageLength: req.body.message?.length
+      });
+
       const newInquiry = await db.insert(inquiries).values({
         name: req.body.name,
         email: req.body.email,
@@ -44,6 +52,11 @@ export function registerRoutes(app: Express): Server {
 
       if (!emailSent) {
         console.error('Email notification failed but inquiry was saved');
+        // Return success but include warning about email
+        return res.status(207).json({
+          inquiry: newInquiry[0],
+          warning: "Your inquiry was saved but we couldn't send the email notification."
+        });
       }
 
       res.json(newInquiry[0]);
@@ -54,6 +67,35 @@ export function registerRoutes(app: Express): Server {
       });
     }
   });
+
+  // Test endpoint for email
+  if (process.env.NODE_ENV !== 'production') {
+    app.post("/api/test-email", async (req, res) => {
+      try {
+        const testData = {
+          name: "Test User",
+          email: "test@example.com",
+          company: "Test Company",
+          message: "This is a test message",
+          service: "Test Service"
+        };
+
+        const emailSent = await sendContactFormNotification(testData);
+        if (emailSent) {
+          res.json({ success: true, message: "Test email sent successfully" });
+        } else {
+          res.status(500).json({ success: false, message: "Failed to send test email" });
+        }
+      } catch (error) {
+        console.error('Test email error:', error);
+        res.status(500).json({ 
+          success: false, 
+          message: "Error sending test email", 
+          error: error.message 
+        });
+      }
+    });
+  }
 
   app.post("/api/applications", async (req, res) => {
     try {

@@ -16,32 +16,45 @@ interface ContactFormData {
 }
 
 export async function sendContactFormNotification(formData: ContactFormData) {
-  const htmlContent = `
-    <h2>New Contact Form Submission</h2>
-    <p>A new contact form has been submitted on the DET website.</p>
-
-    <h3>Contact Details:</h3>
-    <ul>
-      <li><strong>Name:</strong> ${formData.name}</li>
-      <li><strong>Email:</strong> ${formData.email}</li>
-      ${formData.company ? `<li><strong>Company:</strong> ${formData.company}</li>` : ''}
-      <li><strong>Service Requested:</strong> ${formData.service}</li>
-    </ul>
-
-    <h3>Message:</h3>
-    <p>${formData.message}</p>
-  `;
-
-  const msg = {
-    to: 'info@detech.org',
-    from: 'info@detech.org',
-    subject: 'New Contact Form Submission - DET Website',
-    html: htmlContent,
-    text: `New Contact Form Submission\n\nName: ${formData.name}\nEmail: ${formData.email}${formData.company ? '\nCompany: ' + formData.company : ''}\nService: ${formData.service}\n\nMessage:\n${formData.message}`,
-  };
-
   try {
+    // First verify the API key is valid
+    console.log('Verifying SendGrid configuration...');
+    if (!process.env.SENDGRID_API_KEY?.startsWith('SG.')) {
+      throw new Error('Invalid SendGrid API key format');
+    }
+
+    const htmlContent = `
+      <h2>New Contact Form Submission</h2>
+      <p>A new contact form has been submitted on the DET website.</p>
+
+      <h3>Contact Details:</h3>
+      <ul>
+        <li><strong>Name:</strong> ${formData.name}</li>
+        <li><strong>Email:</strong> ${formData.email}</li>
+        ${formData.company ? `<li><strong>Company:</strong> ${formData.company}</li>` : ''}
+        <li><strong>Service Requested:</strong> ${formData.service}</li>
+      </ul>
+
+      <h3>Message:</h3>
+      <p>${formData.message}</p>
+    `;
+
+    const msg = {
+      to: 'info@detech.org',
+      from: 'info@detech.org',
+      subject: 'New Contact Form Submission - DET Website',
+      html: htmlContent,
+      text: `New Contact Form Submission\n\nName: ${formData.name}\nEmail: ${formData.email}${formData.company ? '\nCompany: ' + formData.company : ''}\nService: ${formData.service}\n\nMessage:\n${formData.message}`,
+    };
+
     console.log('Attempting to send email notification...');
+    console.log('SendGrid configuration:', { 
+      to: msg.to,
+      from: msg.from,
+      subject: msg.subject,
+      apiKeyLastChars: process.env.SENDGRID_API_KEY.slice(-4)
+    });
+
     const response = await mailService.send(msg);
     console.log('Email sent successfully:', response);
     return true;
