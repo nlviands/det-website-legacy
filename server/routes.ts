@@ -23,15 +23,22 @@ export function registerRoutes(app: Express): Server {
   app.post("/api/inquiries", async (req, res) => {
     try {
       console.log('Processing new inquiry submission...');
-      console.log('Request body:', {
+
+      // Sanitize and prepare the data
+      const emailData = {
         name: req.body.name,
         email: req.body.email,
-        service: req.body.service,
-        hasCompany: !!req.body.company,
-        messageLength: req.body.message?.length,
-        timestamp: new Date().toISOString()
+        company: req.body.company || "Not provided", // Always provide a string value
+        message: req.body.message,
+        service: req.body.service
+      };
+
+      console.log('Prepared email data:', {
+        ...emailData,
+        messageLength: emailData.message.length
       });
 
+      // Save to database first
       const newInquiry = await db.insert(inquiries).values({
         name: req.body.name,
         email: req.body.email,
@@ -42,16 +49,8 @@ export function registerRoutes(app: Express): Server {
 
       console.log('Inquiry saved to database successfully, id:', newInquiry[0].id);
 
-      console.log('Attempting to send email notification for inquiry:', newInquiry[0].id);
-      const testData = {
-        name: req.body.name,
-        email: req.body.email,
-        company: req.body.company || 'Not provided',
-        message: req.body.message,
-        service: req.body.service
-      };
-
-      const emailSent = await sendContactFormNotification(testData);
+      // Send email notification exactly like test email
+      const emailSent = await sendContactFormNotification(emailData);
 
       if (!emailSent) {
         console.error('Email notification failed but inquiry was saved');
