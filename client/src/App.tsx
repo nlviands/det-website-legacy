@@ -7,6 +7,7 @@ import ServicesPage from "./pages/ServicesPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import CareersPage from "./pages/CareersPage";
 import ContactPage from "./pages/ContactPage";
+import SimpleContactPage from "./pages/SimpleContactPage";
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 
@@ -21,6 +22,7 @@ function App() {
           <Route path="/projects" component={ProjectsPage} />
           <Route path="/careers" component={CareersPage} />
           <Route path="/contact" component={ContactPage} />
+          <Route path="/contact-form" component={SimpleContactPage} />
           <Route>
             <div className="container mx-auto px-4 py-16 text-center">
               <h1 className="text-4xl font-bold mb-4">404 - Page Not Found</h1>
