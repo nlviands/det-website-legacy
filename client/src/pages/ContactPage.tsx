@@ -56,9 +56,21 @@ export default function ContactPage() {
     },
   });
 
+  console.log('Form validation state:', form.formState);
+
   const mutation = useMutation({
     mutationFn: async (values: z.infer<typeof formSchema>) => {
       console.log('Starting form submission to /api/inquiries:', values);
+
+      const payload = {
+        name: values.name.trim(),
+        email: values.email.trim(),
+        company: values.company?.trim(),
+        service: values.service.trim(),
+        message: values.message.trim()
+      };
+
+      console.log('Sending payload:', payload);
 
       try {
         const response = await fetch("/api/inquiries", {
@@ -67,16 +79,14 @@ export default function ContactPage() {
             "Content-Type": "application/json",
             "Accept": "application/json"
           },
-          body: JSON.stringify({
-            name: values.name.trim(),
-            email: values.email.trim(),
-            company: values.company?.trim(),
-            service: values.service.trim(),
-            message: values.message.trim()
-          }),
+          body: JSON.stringify(payload),
         });
 
-        console.log('Response status:', response.status);
+        console.log('Response received:', {
+          status: response.status,
+          ok: response.ok,
+          statusText: response.statusText
+        });
 
         if (!response.ok) {
           const errorData = await response.json();
@@ -114,6 +124,12 @@ export default function ContactPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     console.log('Form submitted with values:', values);
+
+    if (!form.formState.isValid) {
+      console.log('Form validation errors:', form.formState.errors);
+      return;
+    }
+
     setIsSubmitting(true);
     await mutation.mutate(values);
   }
