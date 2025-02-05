@@ -147,20 +147,8 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section */}
-      <div className="bg-primary text-white py-16">
-        <div className="container mx-auto px-4">
-          <h1 className="text-4xl font-bold mb-4">Contact Us</h1>
-          <p className="text-lg max-w-2xl">
-            Get in touch with our team for quotes, inquiries, or to learn more
-            about our electrical services.
-          </p>
-        </div>
-      </div>
-
       <div className="container mx-auto px-4 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Contact Form */}
           <div>
             <h2 className="text-2xl font-bold mb-6">Send Us a Message</h2>
             <Form {...form}>
@@ -264,7 +252,6 @@ export default function ContactPage() {
             </Form>
           </div>
 
-          {/* Contact Information */}
           <div className="space-y-8">
             <h2 className="text-2xl font-bold mb-6">Contact Information</h2>
 
@@ -324,7 +311,6 @@ export default function ContactPage() {
               </Card>
             </div>
 
-            {/* Map */}
             <Card>
               <CardContent className="p-6">
                 <div className="aspect-video w-full">

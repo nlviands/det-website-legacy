@@ -138,19 +138,6 @@ export default function SimpleContactPage() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section */}
-      <div className="bg-primary text-white py-16">
-        <div className="container mx-auto px-4">
-          <h1 className="text-4xl font-bold mb-4">Apply Now</h1>
-          <p className="text-lg max-w-2xl">
-            Join our team and build a rewarding career in the electrical industry.
-            We're especially interested in high school students looking to start their
-            career in electrical contracting.
-          </p>
-        </div>
-      </div>
-
-      {/* Application Form */}
       <div className="bg-gray-50 py-16">
         <div className="container mx-auto px-4 max-w-3xl">
           <Card>
