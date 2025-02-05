@@ -43,13 +43,12 @@ export async function sendContactFormNotification(formData: ContactFormData) {
 
     const msg = {
       to: 'info@detech.org',
-      // Always use a verified sender address
       from: {
         email: 'info@detech.org',
         name: 'DET Website'
       },
       replyTo: formData.email,
-      subject: 'New Contact Form Submission - DET Website',
+      subject: 'New Contact Form Submission',
       html: htmlContent,
       text: `New Contact Form Submission\n\nName: ${formData.name}\nEmail: ${formData.email}${formData.company ? '\nCompany: ' + formData.company : ''}\nService: ${formData.service}\n\nMessage:\n${formData.message}`,
     };
@@ -70,8 +69,13 @@ export async function sendContactFormNotification(formData: ContactFormData) {
       }
     });
 
-    const response = await mailService.send(msg);
-    console.log('Email sent successfully:', response);
+    const [response] = await mailService.send(msg);
+    console.log('SendGrid API response:', {
+      statusCode: response.statusCode,
+      headers: response.headers,
+      body: response.body
+    });
+
     return true;
   } catch (error: any) {
     console.error('Failed to send email notification. Full error:', error);
