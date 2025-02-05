@@ -8,10 +8,8 @@ import { sendContactFormNotification } from "./utils/email";
 export function registerRoutes(app: Express): Server {
   app.post("/api/inquiries", async (req, res) => {
     try {
-      console.log('Processing new inquiry submission...');
-
-      // Log the raw request body for debugging
-      console.log('Raw request body:', req.body);
+      console.log('📨 Processing new inquiry submission...');
+      console.log('📝 Raw request body:', req.body);
 
       // Sanitize and prepare the data
       const emailData = {
@@ -24,7 +22,7 @@ export function registerRoutes(app: Express): Server {
 
       // Validate required fields
       if (!emailData.name || !emailData.email || !emailData.message || !emailData.service) {
-        console.error('Missing required fields:', {
+        console.error('❌ Missing required fields:', {
           hasName: !!emailData.name,
           hasEmail: !!emailData.email,
           hasMessage: !!emailData.message,
@@ -35,12 +33,13 @@ export function registerRoutes(app: Express): Server {
         });
       }
 
-      console.log('Prepared email data:', {
+      console.log('📧 Prepared email data:', {
         ...emailData,
         messageLength: emailData.message.length
       });
 
       // Save to database first
+      console.log('💾 Saving to database...');
       const newInquiry = await db.insert(inquiries).values({
         name: emailData.name,
         email: emailData.email,
@@ -49,26 +48,26 @@ export function registerRoutes(app: Express): Server {
         service: emailData.service
       }).returning();
 
-      console.log('Inquiry saved to database successfully, id:', newInquiry[0].id);
+      console.log('✅ Inquiry saved to database successfully, id:', newInquiry[0].id);
 
       // Send email notification
-      console.log('Attempting to send email notification...');
+      console.log('📤 Attempting to send email notification...');
       const emailSent = await sendContactFormNotification(emailData);
 
-      console.log('Email sending attempt completed, success:', emailSent);
+      console.log('📫 Email sending attempt completed, success:', emailSent);
 
       if (!emailSent) {
-        console.error('Email notification failed but inquiry was saved');
+        console.error('⚠️ Email notification failed but inquiry was saved');
         return res.status(207).json({
           inquiry: newInquiry[0],
           warning: "Your inquiry was saved but we couldn't send the email notification."
         });
       }
 
-      console.log('Email notification sent successfully for inquiry:', newInquiry[0].id);
+      console.log('🎉 Email notification sent successfully for inquiry:', newInquiry[0].id);
       res.json(newInquiry[0]);
     } catch (error) {
-      console.error('Error processing inquiry:', error);
+      console.error('💥 Error processing inquiry:', error);
       res.status(500).json({ 
         message: 'Failed to submit inquiry. Please try again.' 
       });
