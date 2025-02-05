@@ -21,7 +21,7 @@ export function registerRoutes(app: Express): Server {
     next();
   });
 
-  app.post("/api/inquiries", async (req, res) => {
+app.post("/api/inquiries", async (req, res) => {
     try {
       console.log('\n==== NEW INQUIRY SUBMISSION ====');
       console.log('📨 Processing new inquiry submission...');
