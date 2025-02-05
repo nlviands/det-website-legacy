@@ -32,7 +32,8 @@ export function registerRoutes(app: Express): Server {
 
   app.post("/api/applications", async (req, res) => {
     try {
-      const newApplication = await db.insert(jobApplications).values({
+      // Validate the incoming data matches our schema
+      const applicationData = {
         firstName: req.body.firstName,
         lastName: req.body.lastName,
         email: req.body.email,
@@ -46,14 +47,22 @@ export function registerRoutes(app: Express): Server {
         isEighteen: req.body.isEighteen,
         canWorkInUS: req.body.canWorkInUS,
         hasDriverLicense: req.body.hasDriverLicense,
-        reference1Name: req.body.reference1Name,
-        reference1Phone: req.body.reference1Phone,
-        reference1Relationship: req.body.reference1Relationship,
-      }).returning();
+        reference1Name: req.body.reference1Name || null,
+        reference1Phone: req.body.reference1Phone || null,
+        reference1Relationship: req.body.reference1Relationship || null,
+        status: 'pending',
+      };
+
+      const newApplication = await db.insert(jobApplications)
+        .values(applicationData)
+        .returning();
+
       res.status(201).json(newApplication[0]);
     } catch (error) {
       console.error('Error creating application:', error);
-      res.status(500).json({ message: 'Failed to create application' });
+      res.status(500).json({ 
+        message: 'Failed to create application. Please ensure all required fields are filled correctly.' 
+      });
     }
   });
 

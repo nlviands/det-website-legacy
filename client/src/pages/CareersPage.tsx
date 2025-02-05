@@ -47,9 +47,15 @@ const applicationSchema = z.object({
   zipCode: z.string().min(5, "ZIP code is required"),
   highSchool: z.string().min(2, "High school name is required"),
   graduationYear: z.string().min(4, "Graduation year is required"),
-  isEighteen: z.string(),
-  canWorkInUS: z.string(),
-  hasDriverLicense: z.string(),
+  isEighteen: z.enum(["yes", "no"], {
+    required_error: "Please select yes or no",
+  }),
+  canWorkInUS: z.enum(["yes", "no"], {
+    required_error: "Please select yes or no",
+  }),
+  hasDriverLicense: z.enum(["yes", "no"], {
+    required_error: "Please select yes or no",
+  }),
   reference1Name: z.string().optional(),
   reference1Phone: z.string().optional(),
   reference1Relationship: z.string().optional(),
@@ -110,17 +116,25 @@ export default function CareersPage() {
 
   const applicationMutation = useMutation({
     mutationFn: async (values: z.infer<typeof applicationSchema>) => {
-      const response = await fetch("/api/applications", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
+      try {
+        const response = await fetch("/api/applications", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(values),
+        });
 
-      if (!response.ok) {
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || "Failed to submit application");
+        }
+
+        return await response.json();
+      } catch (error) {
+        if (error instanceof Error) {
+          throw error;
+        }
         throw new Error("Failed to submit application");
       }
-
-      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -130,10 +144,10 @@ export default function CareersPage() {
       form.reset();
       setIsSubmitting(false);
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
-        description: "Failed to submit application. Please try again.",
+        description: error.message || "Failed to submit application. Please try again.",
         variant: "destructive",
       });
       setIsSubmitting(false);
