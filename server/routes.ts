@@ -28,7 +28,8 @@ export function registerRoutes(app: Express): Server {
         email: req.body.email,
         service: req.body.service,
         hasCompany: !!req.body.company,
-        messageLength: req.body.message?.length
+        messageLength: req.body.message?.length,
+        timestamp: new Date().toISOString()
       });
 
       const newInquiry = await db.insert(inquiries).values({
@@ -39,9 +40,10 @@ export function registerRoutes(app: Express): Server {
         service: req.body.service
       }).returning();
 
-      console.log('Inquiry saved to database successfully');
+      console.log('Inquiry saved to database successfully, id:', newInquiry[0].id);
 
       // Send email notification
+      console.log('Attempting to send email notification for inquiry:', newInquiry[0].id);
       const emailSent = await sendContactFormNotification({
         name: req.body.name,
         email: req.body.email,
@@ -59,6 +61,7 @@ export function registerRoutes(app: Express): Server {
         });
       }
 
+      console.log('Email notification sent successfully for inquiry:', newInquiry[0].id);
       res.json(newInquiry[0]);
     } catch (error) {
       console.error('Error processing inquiry:', error);

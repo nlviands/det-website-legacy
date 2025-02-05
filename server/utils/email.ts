@@ -50,17 +50,24 @@ export async function sendContactFormNotification(formData: ContactFormData) {
     };
 
     console.log('Attempting to send email notification...');
-    console.log('SendGrid configuration:', { 
+    console.log('Email content:', {
       to: msg.to,
       from: msg.from,
       subject: msg.subject,
-      apiKeyLastChars: process.env.SENDGRID_API_KEY.slice(-4)
+      apiKeyLastChars: process.env.SENDGRID_API_KEY.slice(-4),
+      formData: {
+        name: formData.name,
+        email: formData.email,
+        service: formData.service,
+        hasCompany: !!formData.company,
+        messageLength: formData.message?.length
+      }
     });
 
     const response = await mailService.send(msg);
     console.log('Email sent successfully:', response);
     return true;
-  } catch (error) {
+  } catch (error: any) {
     console.error('Failed to send email notification. Full error:', error);
     if (error.response) {
       console.error('SendGrid API response:', error.response.body);
