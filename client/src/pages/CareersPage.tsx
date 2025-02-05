@@ -47,15 +47,9 @@ const applicationSchema = z.object({
   zipCode: z.string().optional(),
   highSchool: z.string().optional(),
   graduationYear: z.string().optional(),
-  isEighteen: z.enum(["yes", "no"], {
-    required_error: "Please select yes or no",
-  }).optional(),
-  canWorkInUS: z.enum(["yes", "no"], {
-    required_error: "Please select yes or no",
-  }).optional(),
-  hasDriverLicense: z.enum(["yes", "no"], {
-    required_error: "Please select yes or no",
-  }).optional(),
+  isEighteen: z.enum(["yes", "no"]).optional(),
+  canWorkInUS: z.enum(["yes", "no"]).optional(),
+  hasDriverLicense: z.enum(["yes", "no"]).optional(),
   reference1Name: z.string().optional(),
   reference1Phone: z.string().optional(),
   reference1Relationship: z.string().optional(),
@@ -362,7 +356,10 @@ export default function CareersPage() {
                       name="isEighteen"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Are you 18 or older?</FormLabel>
+                          <FormLabel className="flex gap-1">
+                            Are you 18 or older?
+                            <span className="text-gray-400 text-sm">(Optional)</span>
+                          </FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>
@@ -384,7 +381,10 @@ export default function CareersPage() {
                       name="canWorkInUS"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Can you work in the US?</FormLabel>
+                          <FormLabel className="flex gap-1">
+                            Can you work in the US?
+                            <span className="text-gray-400 text-sm">(Optional)</span>
+                          </FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>
@@ -406,7 +406,10 @@ export default function CareersPage() {
                       name="hasDriverLicense"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Valid driver's license?</FormLabel>
+                          <FormLabel className="flex gap-1">
+                            Valid driver's license?
+                            <span className="text-gray-400 text-sm">(Optional)</span>
+                          </FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>
