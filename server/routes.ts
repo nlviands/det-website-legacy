@@ -6,20 +6,6 @@ import { desc, eq } from "drizzle-orm";
 import { sendContactFormNotification } from "./utils/email";
 
 export function registerRoutes(app: Express): Server {
-  app.get("/api/projects", async (_req, res) => {
-    const allProjects = await db.query.projects.findMany({
-      orderBy: desc(projects.completionDate)
-    });
-    res.json(allProjects);
-  });
-
-  app.get("/api/jobs", async (_req, res) => {
-    const allJobs = await db.query.jobs.findMany({
-      orderBy: desc(jobs.postedDate)
-    });
-    res.json(allJobs);
-  });
-
   app.post("/api/inquiries", async (req, res) => {
     try {
       console.log('Processing new inquiry submission...');
@@ -89,6 +75,21 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Keep other existing routes
+  app.get("/api/projects", async (_req, res) => {
+    const allProjects = await db.query.projects.findMany({
+      orderBy: desc(projects.completionDate)
+    });
+    res.json(allProjects);
+  });
+
+  app.get("/api/jobs", async (_req, res) => {
+    const allJobs = await db.query.jobs.findMany({
+      orderBy: desc(jobs.postedDate)
+    });
+    res.json(allJobs);
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     app.post("/api/test-email", async (req, res) => {
       try {
@@ -130,6 +131,7 @@ export function registerRoutes(app: Express): Server {
     });
   }
 
+  // Keep other existing routes
   app.post("/api/applications", async (req, res) => {
     try {
       const applicationData = {
@@ -175,7 +177,6 @@ export function registerRoutes(app: Express): Server {
     }
     res.json(project);
   });
-
   const httpServer = createServer(app);
   return httpServer;
 }
