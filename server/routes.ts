@@ -4,8 +4,13 @@ import { db } from "@db";
 import { projects, jobs, inquiries, jobApplications } from "@db/schema";
 import { desc, eq } from "drizzle-orm";
 import { sendContactFormNotification } from "./utils/email";
+import express from "express";
 
 export function registerRoutes(app: Express): Server {
+  // Add body parsing middleware
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
+
   // Add debug middleware for all requests
   app.use((req, res, next) => {
     console.log(`\n🔍 ${req.method} ${req.path}`);
@@ -75,10 +80,11 @@ export function registerRoutes(app: Express): Server {
       console.log('🎉 Email notification sent successfully for inquiry:', newInquiry[0].id);
       console.log('==== END INQUIRY SUBMISSION ====\n');
       res.json(newInquiry[0]);
-    } catch (error) {
+    } catch (error: any) {
       console.error('💥 Error processing inquiry:', error);
       res.status(500).json({ 
-        message: 'Failed to submit inquiry. Please try again.' 
+        message: 'Failed to submit inquiry. Please try again.',
+        error: error.message 
       });
     }
   });
@@ -139,7 +145,6 @@ export function registerRoutes(app: Express): Server {
     });
   }
 
-  // Keep other existing routes
   app.post("/api/applications", async (req, res) => {
     try {
       const applicationData = {
