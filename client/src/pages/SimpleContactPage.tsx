@@ -57,26 +57,33 @@ export default function SimpleContactPage() {
 
   const mutation = useMutation({
     mutationFn: async (values: z.infer<typeof formSchema>) => {
-      const response = await fetch("/api/inquiries", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: values.name.trim(),
-          email: values.email.trim(),
-          company: values.company?.trim(),
-          service: values.service.trim(),
-          message: values.message.trim()
-        }),
-      });
+      try {
+        const response = await fetch("/api/inquiries", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: values.name.trim(),
+            email: values.email.trim(),
+            company: values.company?.trim(),
+            service: values.service.trim(),
+            message: values.message.trim()
+          }),
+        });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to submit inquiry");
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || "Failed to submit inquiry");
+        }
+
+        return await response.json();
+      } catch (error) {
+        if (error instanceof Error) {
+          throw error;
+        }
+        throw new Error("Failed to submit inquiry");
       }
-
-      return await response.json();
     },
     onSuccess: () => {
       toast({
@@ -165,10 +172,7 @@ export default function SimpleContactPage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Service Interest</FormLabel>
-                      <Select
-                        onValueChange={field.onChange}
-                        value={field.value}
-                      >
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select a service" />
