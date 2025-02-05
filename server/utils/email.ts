@@ -19,8 +19,11 @@ interface ContactFormData {
 
 export async function sendContactFormNotification(formData: ContactFormData) {
   try {
-    console.log('🚀 Starting email notification process...');
-    console.log('📝 Form data received:', {
+    console.log('\n==== SENDING EMAIL NOTIFICATION ====');
+    console.log('📧 Sender:', 'info@detech.org');
+    console.log('📫 Recipient:', 'info@detech.org');
+    console.log('↩️ Reply-To:', formData.email);
+    console.log('📝 Form Data:', {
       name: formData.name,
       email: formData.email,
       service: formData.service,
@@ -60,34 +63,39 @@ export async function sendContactFormNotification(formData: ContactFormData) {
       text: `New Contact Form Submission\n\nName: ${formData.name}\nEmail: ${formData.email}\nCompany: ${formData.company || 'Not provided'}\nService: ${formData.service}\n\nMessage:\n${formData.message}`
     };
 
-    console.log('📧 Preparing to send email with configuration:', {
+    console.log('🚀 Sending email with configuration:', {
       to: msg.to,
       from: msg.from,
       replyTo: msg.replyTo,
-      subject: msg.subject,
-      apiKeyPresent: !!process.env.SENDGRID_API_KEY,
-      apiKeyFormat: process.env.SENDGRID_API_KEY?.startsWith('SG.')
+      subject: msg.subject
     });
 
     const [response] = await mailService.send(msg);
 
-    console.log('📬 SendGrid API response:', {
-      statusCode: response.statusCode,
-      headers: response.headers,
-      body: response.body
+    console.log('📬 SendGrid API Response:', {
+      statusCode: response?.statusCode,
+      headers: response?.headers,
+      body: response?.body
     });
 
-    if (response.statusCode !== 202) {
-      console.error('⚠️ Unexpected SendGrid response status:', response.statusCode);
+    if (response?.statusCode === 202) {
+      console.log('✅ Email sent successfully!');
+      return true;
+    } else {
+      console.error('⚠️ Unexpected SendGrid response status:', response?.statusCode);
       return false;
     }
-
-    return true;
   } catch (error: any) {
-    console.error('💥 Failed to send email notification. Full error:', error);
+    console.error('\n💥 Failed to send email notification:');
+    console.error('Error message:', error.message);
     if (error.response) {
-      console.error('❌ SendGrid API error response:', error.response.body);
+      console.error('SendGrid error details:', {
+        code: error.code,
+        response: error.response.body
+      });
     }
     return false;
+  } finally {
+    console.log('==== END EMAIL NOTIFICATION ====\n');
   }
 }
