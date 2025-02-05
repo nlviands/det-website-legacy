@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { db } from "@db";
-import { projects, jobs, inquiries } from "@db/schema";
+import { projects, jobs, inquiries, jobApplications } from "@db/schema";
 import { desc, eq } from "drizzle-orm";
 
 export function registerRoutes(app: Express): Server {
@@ -28,6 +28,33 @@ export function registerRoutes(app: Express): Server {
       service: req.body.service
     }).returning();
     res.json(newInquiry[0]);
+  });
+
+  app.post("/api/applications", async (req, res) => {
+    try {
+      const newApplication = await db.insert(jobApplications).values({
+        firstName: req.body.firstName,
+        lastName: req.body.lastName,
+        email: req.body.email,
+        phone: req.body.phone,
+        address: req.body.address,
+        city: req.body.city,
+        state: req.body.state,
+        zipCode: req.body.zipCode,
+        highSchool: req.body.highSchool,
+        graduationYear: req.body.graduationYear,
+        isEighteen: req.body.isEighteen,
+        canWorkInUS: req.body.canWorkInUS,
+        hasDriverLicense: req.body.hasDriverLicense,
+        reference1Name: req.body.reference1Name,
+        reference1Phone: req.body.reference1Phone,
+        reference1Relationship: req.body.reference1Relationship,
+      }).returning();
+      res.status(201).json(newApplication[0]);
+    } catch (error) {
+      console.error('Error creating application:', error);
+      res.status(500).json({ message: 'Failed to create application' });
+    }
   });
 
   app.get("/api/projects/:id", async (req, res) => {
