@@ -30,10 +30,16 @@ import {
 } from "@/components/ui/card";
 
 const applicationSchema = z.object({
-  firstName: z.string().min(2, "First name must be at least 2 characters"),
-  lastName: z.string().min(2, "Last name must be at least 2 characters"),
-  email: z.string().email("Invalid email address"),
-  phone: z.string().min(10, "Phone number must be at least 10 characters"),
+  firstName: z.string().min(2, {
+    message: "First name must be at least 2 characters"
+  }).nonempty("First name is required"),
+  lastName: z.string().min(2, {
+    message: "Last name must be at least 2 characters"
+  }).nonempty("Last name is required"),
+  email: z.string().email("Please enter a valid email address").nonempty("Email is required"),
+  phone: z.string().min(10, {
+    message: "Phone number must be at least 10 digits"
+  }).nonempty("Phone number is required"),
   address: z.string().optional(),
   city: z.string().optional(),
   state: z.string().optional(),
@@ -72,6 +78,7 @@ export default function SimpleContactPage() {
       reference1Phone: "",
       reference1Relationship: "",
     },
+    mode: "onBlur", // This will show errors when fields lose focus
   });
 
   console.log('Form validation state:', form.formState);
@@ -182,7 +189,7 @@ export default function SimpleContactPage() {
             <CardHeader>
               <CardTitle>Contact Info</CardTitle>
               <CardDescription>
-                Please provide your basic contact information. This form is for us to get in touch with you; it is not an employment application. If you're currently in high school, feel free to share your educational background and any relevant skills or interests.
+                Please provide your basic contact information. Fields marked with <span className="text-red-500">*</span> are required.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -194,9 +201,15 @@ export default function SimpleContactPage() {
                       name="firstName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>First Name</FormLabel>
+                          <FormLabel>
+                            First Name <span className="text-red-500">*</span>
+                          </FormLabel>
                           <FormControl>
-                            <Input placeholder="Your first name" {...field} />
+                            <Input
+                              placeholder="Your first name"
+                              {...field}
+                              className={form.formState.errors.firstName ? "border-red-500" : ""}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -208,9 +221,15 @@ export default function SimpleContactPage() {
                       name="lastName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Last Name</FormLabel>
+                          <FormLabel>
+                            Last Name <span className="text-red-500">*</span>
+                          </FormLabel>
                           <FormControl>
-                            <Input placeholder="Your last name" {...field} />
+                            <Input
+                              placeholder="Your last name"
+                              {...field}
+                              className={form.formState.errors.lastName ? "border-red-500" : ""}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -224,9 +243,15 @@ export default function SimpleContactPage() {
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Email</FormLabel>
+                          <FormLabel>
+                            Email <span className="text-red-500">*</span>
+                          </FormLabel>
                           <FormControl>
-                            <Input placeholder="Your email" {...field} />
+                            <Input
+                              placeholder="Your email"
+                              {...field}
+                              className={form.formState.errors.email ? "border-red-500" : ""}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -238,9 +263,15 @@ export default function SimpleContactPage() {
                       name="phone"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Phone</FormLabel>
+                          <FormLabel>
+                            Phone <span className="text-red-500">*</span>
+                          </FormLabel>
                           <FormControl>
-                            <Input placeholder="Your phone number" {...field} />
+                            <Input
+                              placeholder="Your phone number"
+                              {...field}
+                              className={form.formState.errors.phone ? "border-red-500" : ""}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -464,7 +495,10 @@ export default function SimpleContactPage() {
                     type="submit"
                     className="w-full"
                     disabled={isSubmitting}
-                    onClick={() => console.log('🖱️ Submit button clicked')}
+                    onClick={() => {
+                      console.log('🖱️ Submit button clicked');
+                      console.log('Current form errors:', form.formState.errors);
+                    }}
                   >
                     {isSubmitting ? "Submitting..." : "Submit Application"}
                   </Button>
