@@ -29,6 +29,27 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+// Function to validate phone number format
+const isValidPhoneFormat = (phone: string) => {
+  // Strip all non-digit characters
+  const digitsOnly = phone.replace(/\D/g, '');
+
+  // Check if we have exactly 10 digits
+  if (digitsOnly.length !== 10) return false;
+
+  // Check if the format matches common patterns:
+  // xxx-xxx-xxxx
+  // (xxx) xxx-xxxx
+  // xxxxxxxxxx
+  const validFormats = [
+    /^\d{10}$/, // xxxxxxxxxx
+    /^\d{3}-\d{3}-\d{4}$/, // xxx-xxx-xxxx
+    /^\(\d{3}\)\s?\d{3}-\d{4}$/, // (xxx) xxx-xxxx or (xxx)xxx-xxxx
+  ];
+
+  return validFormats.some(pattern => pattern.test(phone));
+};
+
 const applicationSchema = z.object({
   firstName: z.string().min(2, {
     message: "First name must be at least 2 characters"
@@ -37,9 +58,11 @@ const applicationSchema = z.object({
     message: "Last name must be at least 2 characters"
   }).nonempty("Last name is required"),
   email: z.string().email("Please enter a valid email address").nonempty("Email is required"),
-  phone: z.string().min(10, {
-    message: "Phone number must be at least 10 digits"
-  }).nonempty("Phone number is required"),
+  phone: z.string()
+    .refine(
+      (val) => isValidPhoneFormat(val),
+      "Please enter a valid phone number (10 digits). Accepted formats: 1234567890, 123-456-7890, (123) 456-7890"
+    ),
   address: z.string().optional(),
   city: z.string().optional(),
   state: z.string().optional(),
@@ -78,7 +101,7 @@ export default function SimpleContactPage() {
       reference1Phone: "",
       reference1Relationship: "",
     },
-    mode: "onChange", // Changed to onChange to show errors immediately
+    mode: "onChange", // Show errors immediately
   });
 
   console.log('Form validation state:', form.formState);
@@ -86,6 +109,10 @@ export default function SimpleContactPage() {
   const applicationMutation = useMutation({
     mutationFn: async (values: z.infer<typeof applicationSchema>) => {
       console.log('🚀 Starting application submission with values:', values);
+
+      // Strip non-digit characters from phone before sending
+      const phoneDigits = values.phone.replace(/\D/g, '');
+
       try {
         const response = await fetch("/api/applications", {
           method: "POST",
@@ -94,7 +121,7 @@ export default function SimpleContactPage() {
             firstName: values.firstName.trim(),
             lastName: values.lastName.trim(),
             email: values.email.trim(),
-            phone: values.phone.trim(),
+            phone: phoneDigits, // Send only digits
             address: values.address?.trim() || null,
             city: values.city?.trim() || null,
             state: values.state?.trim() || null,
@@ -256,7 +283,7 @@ export default function SimpleContactPage() {
                           </FormLabel>
                           <FormControl>
                             <Input
-                              placeholder="Your phone number"
+                              placeholder="123-456-7890"
                               type="tel"
                               {...field}
                               className={form.formState.errors.phone ? "border-red-500" : ""}
