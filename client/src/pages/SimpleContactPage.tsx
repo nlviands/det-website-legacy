@@ -78,7 +78,7 @@ export default function SimpleContactPage() {
       reference1Phone: "",
       reference1Relationship: "",
     },
-    mode: "onBlur", // This will show errors when fields lose focus
+    mode: "onChange", // Changed to onChange to show errors immediately
   });
 
   console.log('Form validation state:', form.formState);
@@ -108,12 +108,6 @@ export default function SimpleContactPage() {
             reference1Phone: values.reference1Phone?.trim() || null,
             reference1Relationship: values.reference1Relationship?.trim() || null,
           }),
-        });
-
-        console.log('📬 Response received:', {
-          status: response.status,
-          ok: response.ok,
-          statusText: response.statusText
         });
 
         if (!response.ok) {
@@ -161,16 +155,6 @@ export default function SimpleContactPage() {
       errors: form.formState.errors,
     });
 
-    if (!form.formState.isValid) {
-      console.log('❌ Form validation errors:', form.formState.errors);
-      toast({
-        title: "Validation Error",
-        description: "Please check the form for errors and try again.",
-        variant: "destructive",
-      });
-      return;
-    }
-
     try {
       setIsSubmitting(true);
       console.log('🔄 Submitting application...');
@@ -209,9 +193,10 @@ export default function SimpleContactPage() {
                               placeholder="Your first name"
                               {...field}
                               className={form.formState.errors.firstName ? "border-red-500" : ""}
+                              aria-describedby={form.formState.errors.firstName ? "firstName-error" : undefined}
                             />
                           </FormControl>
-                          <FormMessage />
+                          <FormMessage className="text-red-500" id="firstName-error" />
                         </FormItem>
                       )}
                     />
@@ -229,9 +214,10 @@ export default function SimpleContactPage() {
                               placeholder="Your last name"
                               {...field}
                               className={form.formState.errors.lastName ? "border-red-500" : ""}
+                              aria-describedby={form.formState.errors.lastName ? "lastName-error" : undefined}
                             />
                           </FormControl>
-                          <FormMessage />
+                          <FormMessage className="text-red-500" id="lastName-error" />
                         </FormItem>
                       )}
                     />
@@ -249,11 +235,13 @@ export default function SimpleContactPage() {
                           <FormControl>
                             <Input
                               placeholder="Your email"
+                              type="email"
                               {...field}
                               className={form.formState.errors.email ? "border-red-500" : ""}
+                              aria-describedby={form.formState.errors.email ? "email-error" : undefined}
                             />
                           </FormControl>
-                          <FormMessage />
+                          <FormMessage className="text-red-500" id="email-error" />
                         </FormItem>
                       )}
                     />
@@ -269,11 +257,13 @@ export default function SimpleContactPage() {
                           <FormControl>
                             <Input
                               placeholder="Your phone number"
+                              type="tel"
                               {...field}
                               className={form.formState.errors.phone ? "border-red-500" : ""}
+                              aria-describedby={form.formState.errors.phone ? "phone-error" : undefined}
                             />
                           </FormControl>
-                          <FormMessage />
+                          <FormMessage className="text-red-500" id="phone-error" />
                         </FormItem>
                       )}
                     />
@@ -496,8 +486,12 @@ export default function SimpleContactPage() {
                     className="w-full"
                     disabled={isSubmitting}
                     onClick={() => {
-                      console.log('🖱️ Submit button clicked');
-                      console.log('Current form errors:', form.formState.errors);
+                      if (!form.formState.isValid) {
+                        // Force showing all validation errors
+                        Object.keys(form.formState.errors).forEach(fieldName => {
+                          form.trigger(fieldName as keyof z.infer<typeof applicationSchema>);
+                        });
+                      }
                     }}
                   >
                     {isSubmitting ? "Submitting..." : "Submit Application"}
