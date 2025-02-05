@@ -131,9 +131,14 @@ export default function ContactPage() {
       return;
     }
 
-    setIsSubmitting(true);
-    console.log('🔄 Submitting form...');
-    await mutation.mutate(values);
+    try {
+      setIsSubmitting(true);
+      console.log('🔄 Submitting form...');
+      await mutation.mutate(values);
+    } catch (error) {
+      console.error('💥 Form submission error in onSubmit:', error);
+      setIsSubmitting(false);
+    }
   }
 
   return (
