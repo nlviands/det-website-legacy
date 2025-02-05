@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -24,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { Phone, Mail, MapPin, Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -71,9 +71,7 @@ export default function ContactPage() {
         throw new Error(errorData.message || "Failed to submit inquiry");
       }
 
-      const data = await response.json();
-      console.log('Form submission successful:', data);
-      return data;
+      return await response.json();
     },
     onSuccess: () => {
       console.log('Mutation succeeded, showing success toast');
