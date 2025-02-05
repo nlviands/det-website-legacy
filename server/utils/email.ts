@@ -33,8 +33,8 @@ export async function sendContactFormNotification(formData: ContactFormData) {
   `;
 
   const msg = {
-    to: 'notifications@diversifiedelectricaltechnologies.com', // Replace with actual recipient email
-    from: 'no-reply@diversifiedelectricaltechnologies.com', // Replace with verified sender domain
+    to: 'info@detech.org',
+    from: 'info@detech.org',
     subject: 'New Contact Form Submission - DET Website',
     html: htmlContent,
     text: `New Contact Form Submission\n\nName: ${formData.name}\nEmail: ${formData.email}${formData.company ? '\nCompany: ' + formData.company : ''}\nService: ${formData.service}\n\nMessage:\n${formData.message}`,
