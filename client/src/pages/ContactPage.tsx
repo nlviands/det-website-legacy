@@ -58,28 +58,42 @@ export default function ContactPage() {
 
   const mutation = useMutation({
     mutationFn: async (values: z.infer<typeof formSchema>) => {
-      console.log('Submitting form with values:', values);
+      console.log('Starting form submission to /api/inquiries:', values);
+
       try {
         const response = await fetch("/api/inquiries", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(values),
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            name: values.name.trim(),
+            email: values.email.trim(),
+            company: values.company?.trim(),
+            service: values.service.trim(),
+            message: values.message.trim()
+          }),
         });
+
+        console.log('Response status:', response.status);
 
         if (!response.ok) {
           const errorData = await response.json();
-          console.error('Form submission error:', errorData);
+          console.error('Server error response:', errorData);
           throw new Error(errorData.message || "Failed to submit inquiry");
         }
 
-        return await response.json();
+        const data = await response.json();
+        console.log('Server success response:', data);
+        return data;
       } catch (error) {
-        console.error('Mutation error:', error);
+        console.error('Form submission error:', error);
         throw error;
       }
     },
-    onSuccess: () => {
-      console.log('Mutation succeeded, showing success toast');
+    onSuccess: (data) => {
+      console.log('Mutation succeeded:', data);
       toast({
         title: "Success",
         description: "Your message has been sent. We'll get back to you soon.",
@@ -98,10 +112,10 @@ export default function ContactPage() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     console.log('Form submitted with values:', values);
     setIsSubmitting(true);
-    mutation.mutate(values);
+    await mutation.mutate(values);
   }
 
   return (
