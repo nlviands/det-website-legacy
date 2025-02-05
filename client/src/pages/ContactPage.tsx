@@ -59,19 +59,24 @@ export default function ContactPage() {
   const mutation = useMutation({
     mutationFn: async (values: z.infer<typeof formSchema>) => {
       console.log('Submitting form with values:', values);
-      const response = await fetch("/api/inquiries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
+      try {
+        const response = await fetch("/api/inquiries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(values),
+        });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('Form submission error:', errorData);
-        throw new Error(errorData.message || "Failed to submit inquiry");
+        if (!response.ok) {
+          const errorData = await response.json();
+          console.error('Form submission error:', errorData);
+          throw new Error(errorData.message || "Failed to submit inquiry");
+        }
+
+        return await response.json();
+      } catch (error) {
+        console.error('Mutation error:', error);
+        throw error;
       }
-
-      return await response.json();
     },
     onSuccess: () => {
       console.log('Mutation succeeded, showing success toast');
@@ -94,7 +99,7 @@ export default function ContactPage() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log('Form submitted, starting mutation');
+    console.log('Form submitted with values:', values);
     setIsSubmitting(true);
     mutation.mutate(values);
   }
