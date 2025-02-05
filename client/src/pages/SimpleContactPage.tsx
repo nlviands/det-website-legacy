@@ -80,7 +80,24 @@ export default function SimpleContactPage() {
         const response = await fetch("/api/applications", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(values),
+          body: JSON.stringify({
+            first_name: values.firstName,
+            last_name: values.lastName,
+            email: values.email,
+            phone: values.phone,
+            address: values.address,
+            city: values.city,
+            state: values.state,
+            zip_code: values.zipCode,
+            high_school: values.highSchool,
+            graduation_year: values.graduationYear,
+            is_eighteen: values.isEighteen,
+            can_work_in_us: values.canWorkInUS,
+            has_driver_license: values.hasDriverLicense,
+            reference1_name: values.reference1Name,
+            reference1_phone: values.reference1Phone,
+            reference1_relationship: values.reference1Relationship,
+          }),
         });
 
         if (!response.ok) {
