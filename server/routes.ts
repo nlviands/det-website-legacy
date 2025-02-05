@@ -6,6 +6,16 @@ import { desc, eq } from "drizzle-orm";
 import { sendContactFormNotification } from "./utils/email";
 
 export function registerRoutes(app: Express): Server {
+  // Add debug middleware for all requests
+  app.use((req, res, next) => {
+    console.log(`\n🔍 ${req.method} ${req.path}`);
+    console.log('📡 Request Headers:', JSON.stringify(req.headers, null, 2));
+    if (req.body && Object.keys(req.body).length > 0) {
+      console.log('📦 Request Body:', JSON.stringify(req.body, null, 2));
+    }
+    next();
+  });
+
   app.post("/api/inquiries", async (req, res) => {
     try {
       console.log('\n==== NEW INQUIRY SUBMISSION ====');
@@ -175,6 +185,18 @@ export function registerRoutes(app: Express): Server {
     }
     res.json(project);
   });
+
+  // Print all registered routes
+  console.log('\n📍 Registered Routes:');
+  app._router.stack.forEach((middleware: any) => {
+    if (middleware.route) {
+      const path = middleware.route.path;
+      const methods = Object.keys(middleware.route.methods);
+      console.log(`${methods.join(', ').toUpperCase()} ${path}`);
+    }
+  });
+  console.log();
+
   const httpServer = createServer(app);
   return httpServer;
 }
