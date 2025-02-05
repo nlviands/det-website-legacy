@@ -73,25 +73,42 @@ export function registerRoutes(app: Express): Server {
     app.post("/api/test-email", async (req, res) => {
       try {
         const testData = {
-          name: "Test User",
-          email: "test@example.com",
-          company: "Test Company",
-          message: "This is a test message",
-          service: "Test Service"
+          name: "DET Test Email",
+          email: "info@detech.org",
+          company: "DET Test Company",
+          message: "This is a test message sent at " + new Date().toISOString(),
+          service: "Email System Test"
         };
+
+        console.log('Attempting to send test email with data:', {
+          to: 'info@detech.org',
+          from: 'info@detech.org',
+          subject: 'DET Website - Test Email ' + new Date().toLocaleTimeString(),
+        });
 
         const emailSent = await sendContactFormNotification(testData);
         if (emailSent) {
-          res.json({ success: true, message: "Test email sent successfully" });
+          console.log('SendGrid accepted the test email for delivery');
+          res.json({ 
+            success: true, 
+            message: "Test email sent successfully",
+            details: "Email should arrive at info@detech.org. Please check both inbox and spam folder."
+          });
         } else {
-          res.status(500).json({ success: false, message: "Failed to send test email" });
+          console.error('SendGrid failed to accept the test email');
+          res.status(500).json({ 
+            success: false, 
+            message: "Failed to send test email", 
+            details: "The email service rejected the attempt to send the test email."
+          });
         }
       } catch (error) {
         console.error('Test email error:', error);
         res.status(500).json({ 
           success: false, 
           message: "Error sending test email", 
-          error: error.message 
+          error: error.message,
+          details: "An unexpected error occurred while trying to send the test email."
         });
       }
     });

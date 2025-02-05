@@ -1,9 +1,11 @@
 import { MailService } from '@sendgrid/mail';
 
+// Check if the SendGrid API key exists in environment variables
 if (!process.env.SENDGRID_API_KEY) {
   throw new Error("SENDGRID_API_KEY environment variable must be set");
 }
 
+// Initialize the SendGrid mail service with the API key
 const mailService = new MailService();
 mailService.setApiKey(process.env.SENDGRID_API_KEY);
 
@@ -17,7 +19,7 @@ interface ContactFormData {
 
 export async function sendContactFormNotification(formData: ContactFormData) {
   try {
-    // First verify the API key is valid
+    // First verify the API key is valid (should start with 'SG.')
     console.log('Verifying SendGrid configuration...');
     if (!process.env.SENDGRID_API_KEY?.startsWith('SG.')) {
       throw new Error('Invalid SendGrid API key format');
