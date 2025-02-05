@@ -41,10 +41,15 @@ export async function sendContactFormNotification(formData: ContactFormData) {
   };
 
   try {
-    await mailService.send(msg);
+    console.log('Attempting to send email notification...');
+    const response = await mailService.send(msg);
+    console.log('Email sent successfully:', response);
     return true;
   } catch (error) {
-    console.error('Failed to send email notification:', error);
+    console.error('Failed to send email notification. Full error:', error);
+    if (error.response) {
+      console.error('SendGrid API response:', error.response.body);
+    }
     return false;
   }
 }

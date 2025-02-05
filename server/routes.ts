@@ -22,6 +22,7 @@ export function registerRoutes(app: Express): Server {
 
   app.post("/api/inquiries", async (req, res) => {
     try {
+      console.log('Processing new inquiry submission...');
       const newInquiry = await db.insert(inquiries).values({
         name: req.body.name,
         email: req.body.email,
@@ -30,14 +31,20 @@ export function registerRoutes(app: Express): Server {
         service: req.body.service
       }).returning();
 
+      console.log('Inquiry saved to database successfully');
+
       // Send email notification
-      await sendContactFormNotification({
+      const emailSent = await sendContactFormNotification({
         name: req.body.name,
         email: req.body.email,
         company: req.body.company,
         message: req.body.message,
         service: req.body.service
       });
+
+      if (!emailSent) {
+        console.error('Email notification failed but inquiry was saved');
+      }
 
       res.json(newInquiry[0]);
     } catch (error) {
