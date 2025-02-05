@@ -19,13 +19,21 @@ interface ContactFormData {
 
 export async function sendContactFormNotification(formData: ContactFormData) {
   try {
-    // First verify the API key is valid (should start with 'SG.')
-    console.log('Verifying SendGrid configuration...');
+    console.log('Starting email notification process...');
+    console.log('Form data received:', {
+      name: formData.name,
+      email: formData.email,
+      service: formData.service,
+      company: formData.company,
+      messageLength: formData.message?.length
+    });
+
+    // First verify the API key is valid
     if (!process.env.SENDGRID_API_KEY?.startsWith('SG.')) {
+      console.error('Invalid SendGrid API key format');
       throw new Error('Invalid SendGrid API key format');
     }
 
-    // Use the same simple HTML template that worked in the test email
     const htmlContent = `
       <h2>New Contact Form Submission</h2>
       <p>A new contact form has been submitted on the DET website.</p>
@@ -33,45 +41,46 @@ export async function sendContactFormNotification(formData: ContactFormData) {
       <ul>
         <li><strong>Name:</strong> ${formData.name}</li>
         <li><strong>Email:</strong> ${formData.email}</li>
-        ${formData.company ? `<li><strong>Company:</strong> ${formData.company}</li>` : ''}
+        <li><strong>Company:</strong> ${formData.company || 'Not provided'}</li>
         <li><strong>Service Requested:</strong> ${formData.service}</li>
       </ul>
       <h3>Message:</h3>
       <p>${formData.message}</p>
     `;
 
-    // Use exact same message structure as test email
     const msg = {
       to: 'info@detech.org',
       from: {
-        email: 'info@detech.org', // verified sender
+        email: 'info@detech.org',
         name: 'DET Website'
       },
       replyTo: formData.email,
       subject: 'New Contact Form Submission',
       html: htmlContent,
-      text: `New Contact Form Submission\n\nName: ${formData.name}\nEmail: ${formData.email}${formData.company ? '\nCompany: ' + formData.company : ''}\nService: ${formData.service}\n\nMessage:\n${formData.message}`
+      text: `New Contact Form Submission\n\nName: ${formData.name}\nEmail: ${formData.email}\nCompany: ${formData.company || 'Not provided'}\nService: ${formData.service}\n\nMessage:\n${formData.message}`
     };
 
-    console.log('Attempting to send email with configuration:', {
+    console.log('Preparing to send email with configuration:', {
       to: msg.to,
       from: msg.from,
       replyTo: msg.replyTo,
-      subject: msg.subject
+      subject: msg.subject,
+      apiKeyPresent: !!process.env.SENDGRID_API_KEY,
+      apiKeyFormat: process.env.SENDGRID_API_KEY?.startsWith('SG.')
     });
 
     const [response] = await mailService.send(msg);
-
-    if (response.statusCode !== 202) {
-      console.error('Unexpected SendGrid response:', response);
-      return false;
-    }
 
     console.log('SendGrid API response:', {
       statusCode: response.statusCode,
       headers: response.headers,
       body: response.body
     });
+
+    if (response.statusCode !== 202) {
+      console.error('Unexpected SendGrid response status:', response.statusCode);
+      return false;
+    }
 
     return true;
   } catch (error: any) {

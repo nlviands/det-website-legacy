@@ -24,14 +24,30 @@ export function registerRoutes(app: Express): Server {
     try {
       console.log('Processing new inquiry submission...');
 
+      // Log the raw request body for debugging
+      console.log('Raw request body:', req.body);
+
       // Sanitize and prepare the data
       const emailData = {
-        name: req.body.name,
-        email: req.body.email,
-        company: req.body.company || "Not provided", // Always provide a string value
-        message: req.body.message,
-        service: req.body.service
+        name: req.body.name?.trim(),
+        email: req.body.email?.trim(),
+        company: req.body.company?.trim() || "Not provided",
+        message: req.body.message?.trim(),
+        service: req.body.service?.trim()
       };
+
+      // Validate required fields
+      if (!emailData.name || !emailData.email || !emailData.message || !emailData.service) {
+        console.error('Missing required fields:', {
+          hasName: !!emailData.name,
+          hasEmail: !!emailData.email,
+          hasMessage: !!emailData.message,
+          hasService: !!emailData.service
+        });
+        return res.status(400).json({
+          message: 'Please ensure all required fields are filled correctly.'
+        });
+      }
 
       console.log('Prepared email data:', {
         ...emailData,
@@ -40,17 +56,20 @@ export function registerRoutes(app: Express): Server {
 
       // Save to database first
       const newInquiry = await db.insert(inquiries).values({
-        name: req.body.name,
-        email: req.body.email,
-        company: req.body.company,
-        message: req.body.message,
-        service: req.body.service
+        name: emailData.name,
+        email: emailData.email,
+        company: emailData.company === "Not provided" ? null : emailData.company,
+        message: emailData.message,
+        service: emailData.service
       }).returning();
 
       console.log('Inquiry saved to database successfully, id:', newInquiry[0].id);
 
-      // Send email notification exactly like test email
+      // Send email notification
+      console.log('Attempting to send email notification...');
       const emailSent = await sendContactFormNotification(emailData);
+
+      console.log('Email sending attempt completed, success:', emailSent);
 
       if (!emailSent) {
         console.error('Email notification failed but inquiry was saved');
@@ -81,22 +100,18 @@ export function registerRoutes(app: Express): Server {
           service: "Email System Test"
         };
 
-        console.log('Attempting to send test email with data:', {
-          to: 'info@detech.org',
-          from: 'info@detech.org',
-          subject: 'DET Website - Test Email ' + new Date().toLocaleTimeString(),
-        });
-
+        console.log('Attempting to send test email...');
         const emailSent = await sendContactFormNotification(testData);
+
         if (emailSent) {
-          console.log('SendGrid accepted the test email for delivery');
+          console.log('Test email sent successfully');
           res.json({ 
             success: true, 
             message: "Test email sent successfully",
             details: "Email should arrive at info@detech.org. Please check both inbox and spam folder."
           });
         } else {
-          console.error('SendGrid failed to accept the test email');
+          console.error('Failed to send test email');
           res.status(500).json({ 
             success: false, 
             message: "Failed to send test email", 
