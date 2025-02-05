@@ -29,12 +29,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Users, Heart, Trophy, GraduationCap } from "lucide-react";
-import {Accordion,
+import {
+  Accordion,
   AccordionContent,
   AccordionItem,
-  AccordionTrigger,} from "@/components/ui/accordion";
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Skeleton } from "@/components/ui/skeleton";
 
+// Define the Job type
+interface Job {
+  id: string;
+  title: string;
+  location: string;
+  type: string;
+  description: string;
+  requirements: string;
+}
 
 const applicationSchema = z.object({
   firstName: z.string().min(2, "First name is required"),
@@ -47,9 +58,9 @@ const applicationSchema = z.object({
   zipCode: z.string().optional(),
   highSchool: z.string().optional(),
   graduationYear: z.string().optional(),
-  isEighteen: z.enum(["yes", "no"]).optional().nullable(),
-  canWorkInUS: z.enum(["yes", "no"]).optional().nullable(),
-  hasDriverLicense: z.enum(["yes", "no"]).optional().nullable(),
+  isEighteen: z.enum(["yes", "no"]).optional(),
+  canWorkInUS: z.enum(["yes", "no"]).optional(),
+  hasDriverLicense: z.enum(["yes", "no"]).optional(),
   reference1Name: z.string().optional(),
   reference1Phone: z.string().optional(),
   reference1Relationship: z.string().optional(),
@@ -104,7 +115,7 @@ export default function CareersPage() {
     },
   });
 
-  const { data: jobs, isLoading } = useQuery({
+  const { data: jobs = [], isLoading } = useQuery<Job[]>({
     queryKey: ["/api/jobs"],
   });
 
@@ -360,7 +371,7 @@ export default function CareersPage() {
                             Are you 18 or older?
                             <span className="text-gray-400 text-sm">(Optional)</span>
                           </FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select" />
@@ -385,7 +396,7 @@ export default function CareersPage() {
                             Can you work in the US?
                             <span className="text-gray-400 text-sm">(Optional)</span>
                           </FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select" />
@@ -410,7 +421,7 @@ export default function CareersPage() {
                             Valid driver's license?
                             <span className="text-gray-400 text-sm">(Optional)</span>
                           </FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select" />
@@ -509,7 +520,7 @@ export default function CareersPage() {
             </div>
           ) : (
             <Accordion type="single" collapsible className="space-y-4">
-              {jobs?.map((job: any) => (
+              {jobs.map((job) => (
                 <AccordionItem key={job.id} value={`job-${job.id}`}>
                   <Card>
                     <CardHeader className="cursor-pointer">
@@ -545,7 +556,7 @@ export default function CareersPage() {
             </Accordion>
           )}
 
-          {jobs?.length === 0 && (
+          {jobs.length === 0 && !isLoading && (
             <div className="text-center py-8">
               <p className="text-gray-600">No open positions at this time. Please check back later.</p>
             </div>
