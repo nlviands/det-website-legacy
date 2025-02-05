@@ -51,8 +51,8 @@ export async function sendContactFormNotification(formData: ContactFormData) {
     const msg = {
       to: 'info@detech.org',
       from: {
-        email: 'noreply@detech.org',
-        name: 'DET Website Contact Form'
+        email: 'info@detech.org',
+        name: 'DET Website'
       },
       replyTo: formData.email,
       subject: 'New Contact Form Submission',
