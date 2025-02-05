@@ -31,7 +31,7 @@ app.post("/api/inquiries", async (req, res) => {
       const emailData = {
         name: req.body.name?.trim(),
         email: req.body.email?.trim(),
-        company: req.body.company?.trim() || "Not provided",
+        company: req.body.company?.trim() || null,
         message: req.body.message?.trim(),
         service: req.body.service?.trim()
       };
@@ -56,7 +56,7 @@ app.post("/api/inquiries", async (req, res) => {
       const newInquiry = await db.insert(inquiries).values({
         name: emailData.name,
         email: emailData.email,
-        company: emailData.company === "Not provided" ? null : emailData.company,
+        company: emailData.company,
         message: emailData.message,
         service: emailData.service
       }).returning();
@@ -65,7 +65,13 @@ app.post("/api/inquiries", async (req, res) => {
 
       // Send email notification
       console.log('📤 Attempting to send email notification...');
-      const emailSent = await sendContactFormNotification(emailData);
+      const emailSent = await sendContactFormNotification({
+        name: emailData.name,
+        email: emailData.email,
+        company: emailData.company || "Not provided",
+        message: emailData.message,
+        service: emailData.service
+      });
 
       console.log('📫 Email sending attempt completed, success:', emailSent);
 
