@@ -64,7 +64,14 @@ app.post("/api/inquiries", async (req, res) => {
       console.log('✅ Inquiry saved to database successfully, id:', newInquiry[0].id);
 
       // Send email notification
-      console.log('📤 Attempting to send email notification...');
+      console.log('📤 Preparing to send email notification with data:', {
+        name: emailData.name,
+        email: emailData.email,
+        company: emailData.company || "Not provided",
+        message: `Length: ${emailData.message.length} chars`,
+        service: emailData.service
+      });
+
       const emailSent = await sendContactFormNotification({
         name: emailData.name,
         email: emailData.email,
