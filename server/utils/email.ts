@@ -1,0 +1,50 @@
+import { MailService } from '@sendgrid/mail';
+
+if (!process.env.SENDGRID_API_KEY) {
+  throw new Error("SENDGRID_API_KEY environment variable must be set");
+}
+
+const mailService = new MailService();
+mailService.setApiKey(process.env.SENDGRID_API_KEY);
+
+interface ContactFormData {
+  name: string;
+  email: string;
+  company?: string;
+  message: string;
+  service: string;
+}
+
+export async function sendContactFormNotification(formData: ContactFormData) {
+  const htmlContent = `
+    <h2>New Contact Form Submission</h2>
+    <p>A new contact form has been submitted on the DET website.</p>
+
+    <h3>Contact Details:</h3>
+    <ul>
+      <li><strong>Name:</strong> ${formData.name}</li>
+      <li><strong>Email:</strong> ${formData.email}</li>
+      ${formData.company ? `<li><strong>Company:</strong> ${formData.company}</li>` : ''}
+      <li><strong>Service Requested:</strong> ${formData.service}</li>
+    </ul>
+
+    <h3>Message:</h3>
+    <p>${formData.message}</p>
+  `;
+
+  const msg = {
+    to: 'notifications@diversifiedelectricaltechnologies.com', // Replace with actual recipient email
+    from: 'no-reply@diversifiedelectricaltechnologies.com', // Replace with verified sender domain
+    subject: 'New Contact Form Submission - DET Website',
+    html: htmlContent,
+    text: `New Contact Form Submission\n\nName: ${formData.name}\nEmail: ${formData.email}${formData.company ? '\nCompany: ' + formData.company : ''}\nService: ${formData.service}\n\nMessage:\n${formData.message}`,
+  };
+
+  try {
+    await mailService.send(msg);
+    return true;
+  } catch (error) {
+    console.error('Failed to send email notification:', error);
+    return false;
+  }
+}

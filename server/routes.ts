@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { db } from "@db";
 import { projects, jobs, inquiries, jobApplications } from "@db/schema";
 import { desc, eq } from "drizzle-orm";
+import { sendContactFormNotification } from "./utils/email";
 
 export function registerRoutes(app: Express): Server {
   app.get("/api/projects", async (_req, res) => {
@@ -20,14 +21,31 @@ export function registerRoutes(app: Express): Server {
   });
 
   app.post("/api/inquiries", async (req, res) => {
-    const newInquiry = await db.insert(inquiries).values({
-      name: req.body.name,
-      email: req.body.email,
-      company: req.body.company,
-      message: req.body.message,
-      service: req.body.service
-    }).returning();
-    res.json(newInquiry[0]);
+    try {
+      const newInquiry = await db.insert(inquiries).values({
+        name: req.body.name,
+        email: req.body.email,
+        company: req.body.company,
+        message: req.body.message,
+        service: req.body.service
+      }).returning();
+
+      // Send email notification
+      await sendContactFormNotification({
+        name: req.body.name,
+        email: req.body.email,
+        company: req.body.company,
+        message: req.body.message,
+        service: req.body.service
+      });
+
+      res.json(newInquiry[0]);
+    } catch (error) {
+      console.error('Error processing inquiry:', error);
+      res.status(500).json({ 
+        message: 'Failed to submit inquiry. Please try again.' 
+      });
+    }
   });
 
   app.post("/api/applications", async (req, res) => {
