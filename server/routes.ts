@@ -8,8 +8,9 @@ import { sendContactFormNotification } from "./utils/email";
 export function registerRoutes(app: Express): Server {
   app.post("/api/inquiries", async (req, res) => {
     try {
+      console.log('\n==== NEW INQUIRY SUBMISSION ====');
       console.log('📨 Processing new inquiry submission...');
-      console.log('📝 Raw request body:', req.body);
+      console.log('📝 Raw request body:', JSON.stringify(req.body, null, 2));
 
       // Sanitize and prepare the data
       const emailData = {
@@ -33,10 +34,7 @@ export function registerRoutes(app: Express): Server {
         });
       }
 
-      console.log('📧 Prepared email data:', {
-        ...emailData,
-        messageLength: emailData.message.length
-      });
+      console.log('📧 Prepared email data:', JSON.stringify(emailData, null, 2));
 
       // Save to database first
       console.log('💾 Saving to database...');
@@ -65,6 +63,7 @@ export function registerRoutes(app: Express): Server {
       }
 
       console.log('🎉 Email notification sent successfully for inquiry:', newInquiry[0].id);
+      console.log('==== END INQUIRY SUBMISSION ====\n');
       res.json(newInquiry[0]);
     } catch (error) {
       console.error('💥 Error processing inquiry:', error);
