@@ -42,19 +42,19 @@ export function registerRoutes(app: Express): Server {
 
       console.log('Inquiry saved to database successfully, id:', newInquiry[0].id);
 
-      // Send email notification
       console.log('Attempting to send email notification for inquiry:', newInquiry[0].id);
-      const emailSent = await sendContactFormNotification({
+      const testData = {
         name: req.body.name,
         email: req.body.email,
-        company: req.body.company,
+        company: req.body.company || 'Not provided',
         message: req.body.message,
         service: req.body.service
-      });
+      };
+
+      const emailSent = await sendContactFormNotification(testData);
 
       if (!emailSent) {
         console.error('Email notification failed but inquiry was saved');
-        // Return success but include warning about email
         return res.status(207).json({
           inquiry: newInquiry[0],
           warning: "Your inquiry was saved but we couldn't send the email notification."
@@ -71,7 +71,6 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Test endpoint for email
   if (process.env.NODE_ENV !== 'production') {
     app.post("/api/test-email", async (req, res) => {
       try {
@@ -119,7 +118,6 @@ export function registerRoutes(app: Express): Server {
 
   app.post("/api/applications", async (req, res) => {
     try {
-      // Validate the incoming data matches our schema
       const applicationData = {
         firstName: req.body.firstName,
         lastName: req.body.lastName,
