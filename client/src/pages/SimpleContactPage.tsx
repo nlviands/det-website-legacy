@@ -30,10 +30,10 @@ import {
 } from "@/components/ui/card";
 
 const applicationSchema = z.object({
-  firstName: z.string().min(2, "First name is required"),
-  lastName: z.string().min(2, "Last name is required"),
+  firstName: z.string().min(2, "First name must be at least 2 characters"),
+  lastName: z.string().min(2, "Last name must be at least 2 characters"),
   email: z.string().email("Invalid email address"),
-  phone: z.string().min(10, "Phone number is required"),
+  phone: z.string().min(10, "Phone number must be at least 10 characters"),
   address: z.string().optional(),
   city: z.string().optional(),
   state: z.string().optional(),
@@ -78,49 +78,56 @@ export default function SimpleContactPage() {
 
   const applicationMutation = useMutation({
     mutationFn: async (values: z.infer<typeof applicationSchema>) => {
-      console.log('Submitting application with values:', values);
+      console.log('🚀 Starting application submission with values:', values);
       try {
         const response = await fetch("/api/applications", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            firstName: values.firstName,
-            lastName: values.lastName,
-            email: values.email,
-            phone: values.phone,
-            address: values.address || null,
-            city: values.city || null,
-            state: values.state || null,
-            zipCode: values.zipCode || null,
-            highSchool: values.highSchool || null,
-            graduationYear: values.graduationYear || null,
+            firstName: values.firstName.trim(),
+            lastName: values.lastName.trim(),
+            email: values.email.trim(),
+            phone: values.phone.trim(),
+            address: values.address?.trim() || null,
+            city: values.city?.trim() || null,
+            state: values.state?.trim() || null,
+            zipCode: values.zipCode?.trim() || null,
+            highSchool: values.highSchool?.trim() || null,
+            graduationYear: values.graduationYear?.trim() || null,
             isEighteen: values.isEighteen || null,
             canWorkInUS: values.canWorkInUS || null,
             hasDriverLicense: values.hasDriverLicense || null,
-            reference1Name: values.reference1Name || null,
-            reference1Phone: values.reference1Phone || null,
-            reference1Relationship: values.reference1Relationship || null,
+            reference1Name: values.reference1Name?.trim() || null,
+            reference1Phone: values.reference1Phone?.trim() || null,
+            reference1Relationship: values.reference1Relationship?.trim() || null,
           }),
+        });
+
+        console.log('📬 Response received:', {
+          status: response.status,
+          ok: response.ok,
+          statusText: response.statusText
         });
 
         if (!response.ok) {
           const errorData = await response.json();
-          console.error('Application submission error:', errorData);
+          console.error('❌ Application submission error:', errorData);
           throw new Error(errorData.message || "Failed to submit application");
         }
 
         const data = await response.json();
-        console.log('Application submitted successfully:', data);
+        console.log('✅ Application submitted successfully:', data);
         return data;
       } catch (error) {
-        console.error('Error in applicationMutation:', error);
+        console.error('💥 Error in applicationMutation:', error);
         if (error instanceof Error) {
           throw error;
         }
         throw new Error("Failed to submit application");
       }
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log('🎉 Application mutation succeeded:', data);
       toast({
         title: "Success!",
         description: "Your application has been submitted successfully.",
@@ -129,7 +136,7 @@ export default function SimpleContactPage() {
       setIsSubmitting(false);
     },
     onError: (error: Error) => {
-      console.error('Mutation error:', error);
+      console.error('❌ Application mutation failed:', error);
       toast({
         title: "Error",
         description: error.message || "Failed to submit application. Please try again.",
@@ -139,8 +146,8 @@ export default function SimpleContactPage() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof applicationSchema>) {
-    console.log('Form submission started with values:', values);
+  async function onSubmit(values: z.infer<typeof applicationSchema>) {
+    console.log('📝 Form submission started with values:', values);
     console.log('Form State:', {
       isDirty: form.formState.isDirty,
       isValid: form.formState.isValid,
@@ -148,12 +155,23 @@ export default function SimpleContactPage() {
     });
 
     if (!form.formState.isValid) {
-      console.log('Form validation errors:', form.formState.errors);
+      console.log('❌ Form validation errors:', form.formState.errors);
+      toast({
+        title: "Validation Error",
+        description: "Please check the form for errors and try again.",
+        variant: "destructive",
+      });
       return;
     }
 
-    setIsSubmitting(true);
-    applicationMutation.mutate(values);
+    try {
+      setIsSubmitting(true);
+      console.log('🔄 Submitting application...');
+      await applicationMutation.mutate(values);
+    } catch (error) {
+      console.error('💥 Form submission error in onSubmit:', error);
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -446,6 +464,7 @@ export default function SimpleContactPage() {
                     type="submit"
                     className="w-full"
                     disabled={isSubmitting}
+                    onClick={() => console.log('🖱️ Submit button clicked')}
                   >
                     {isSubmitting ? "Submitting..." : "Submit Application"}
                   </Button>
