@@ -43,7 +43,12 @@ export async function sendContactFormNotification(formData: ContactFormData) {
 
     const msg = {
       to: 'info@detech.org',
-      from: 'info@detech.org',
+      // Always use a verified sender address
+      from: {
+        email: 'info@detech.org',
+        name: 'DET Website'
+      },
+      replyTo: formData.email,
       subject: 'New Contact Form Submission - DET Website',
       html: htmlContent,
       text: `New Contact Form Submission\n\nName: ${formData.name}\nEmail: ${formData.email}${formData.company ? '\nCompany: ' + formData.company : ''}\nService: ${formData.service}\n\nMessage:\n${formData.message}`,
@@ -53,6 +58,7 @@ export async function sendContactFormNotification(formData: ContactFormData) {
     console.log('Email content:', {
       to: msg.to,
       from: msg.from,
+      replyTo: msg.replyTo,
       subject: msg.subject,
       apiKeyLastChars: process.env.SENDGRID_API_KEY.slice(-4),
       formData: {
