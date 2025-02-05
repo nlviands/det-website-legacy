@@ -280,7 +280,7 @@ export default function ContactPage() {
               </Card>
             </div>
 
-            {/* Map Embed */}
+            {/* Map */}
             <Card>
               <CardContent className="p-6">
                 <div className="aspect-video w-full">
