@@ -116,7 +116,7 @@ export default function SimpleContactPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8 max-w-2xl">
+      <div className="container mx-auto px-4 py-4 max-w-2xl">
         <Card className="p-6">
           <p className="text-sm text-muted-foreground mb-6">
             Please fill out all required fields. If you're still in high school, focus on your educational background and any relevant skills or interests.
