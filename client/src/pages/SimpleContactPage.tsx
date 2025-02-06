@@ -521,7 +521,7 @@ export default function SimpleContactPage() {
                       }
                     }}
                   >
-                    {isSubmitting ? "Submitting..." : "Submit Application"}
+                    {isSubmitting ? "Submitting..." : "Submit Your Contact Info"}
                   </Button>
                 </form>
               </Form>
