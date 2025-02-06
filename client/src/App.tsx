@@ -23,7 +23,11 @@ function App() {
             <Route path="/projects" component={ProjectsPage} />
             <Route path="/careers" component={CareersPage} />
             <Route path="/contact" component={ContactPage} />
-            <Route path="/contact-form" component={SimpleContactPage} />
+            <Route path="/contact-form">
+              <div className="h-screen">
+                <SimpleContactPage />
+              </div>
+            </Route>
             <Route>
               <div className="container mx-auto px-4 py-16 text-center">
                 <h1 className="text-4xl font-bold mb-4">404 - Page Not Found</h1>
