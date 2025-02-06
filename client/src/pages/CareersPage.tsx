@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -29,23 +29,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Users, Heart, Trophy, GraduationCap } from "lucide-react";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Skeleton } from "@/components/ui/skeleton";
-
-// Define the Job type
-interface Job {
-  id: string;
-  title: string;
-  location: string;
-  type: string;
-  description: string;
-  requirements: string;
-}
 
 const applicationSchema = z.object({
   firstName: z.string().min(2, "First name is required"),
@@ -113,10 +96,6 @@ export default function CareersPage() {
       reference1Phone: "",
       reference1Relationship: "",
     },
-  });
-
-  const { data: jobs = [], isLoading } = useQuery<Job[]>({
-    queryKey: ["/api/jobs"],
   });
 
   const applicationMutation = useMutation({
@@ -496,71 +475,6 @@ export default function CareersPage() {
               </Form>
             </CardContent>
           </Card>
-        </div>
-      </div>
-
-      {/* Open Positions */}
-      <div className="bg-gray-50 py-16">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-12">Open Positions</h2>
-
-          {isLoading ? (
-            <div className="space-y-4">
-              {[1, 2, 3].map((i) => (
-                <Card key={i}>
-                  <CardHeader>
-                    <Skeleton className="h-6 w-3/4" />
-                    <Skeleton className="h-4 w-1/2" />
-                  </CardHeader>
-                  <CardContent>
-                    <Skeleton className="h-20 w-full" />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <Accordion type="single" collapsible className="space-y-4">
-              {jobs.map((job) => (
-                <AccordionItem key={job.id} value={`job-${job.id}`}>
-                  <Card>
-                    <CardHeader className="cursor-pointer">
-                      <AccordionTrigger>
-                        <div className="text-left">
-                          <CardTitle>{job.title}</CardTitle>
-                          <CardDescription>
-                            {job.location} • {job.type}
-                          </CardDescription>
-                        </div>
-                      </AccordionTrigger>
-                    </CardHeader>
-                    <AccordionContent>
-                      <CardContent>
-                        <div className="space-y-4">
-                          <div>
-                            <h4 className="font-semibold mb-2">Description</h4>
-                            <p className="text-sm text-gray-600">{job.description}</p>
-                          </div>
-                          <div>
-                            <h4 className="font-semibold mb-2">Requirements</h4>
-                            <p className="text-sm text-gray-600">{job.requirements}</p>
-                          </div>
-                          <Button className="w-full sm:w-auto">
-                            Apply Now
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </AccordionContent>
-                  </Card>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          )}
-
-          {jobs.length === 0 && !isLoading && (
-            <div className="text-center py-8">
-              <p className="text-gray-600">No open positions at this time. Please check back later.</p>
-            </div>
-          )}
         </div>
       </div>
     </div>
