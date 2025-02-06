@@ -15,7 +15,7 @@ function App() {
   return (
     <>
       <div className="min-h-screen flex flex-col">
-        {location !== "/contact-form" && <Navbar />}
+        {location.pathname !== "/contact-form" && <Navbar />}
         <main className="flex-grow">
           <Switch>
             <Route path="/" component={HomePage} />
