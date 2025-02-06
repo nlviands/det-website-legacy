@@ -12,7 +12,7 @@ mailService.setApiKey(process.env.SENDGRID_API_KEY);
 interface ContactFormData {
   name: string;
   email: string;
-  company: string;
+  company?: string; // Made optional with ?
   service: string;
   message: string;
 }
@@ -27,7 +27,7 @@ export async function sendContactFormNotification(formData: ContactFormData) {
       name: formData.name,
       email: formData.email,
       service: formData.service,
-      company: formData.company,
+      company: formData.company || 'Not provided',
       messageLength: formData.message?.length
     });
 
