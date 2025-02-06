@@ -12,7 +12,7 @@ mailService.setApiKey(process.env.SENDGRID_API_KEY);
 interface ContactFormData {
   name: string;
   email: string;
-  company?: string;
+  company: string; // Changed to mandatory
   message: string;
   service: string;
 }

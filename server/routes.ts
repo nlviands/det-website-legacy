@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { db } from "@db";
 import { jobApplications, projects } from "@db/schema";
 import express from "express";
+import { sendContactFormNotification } from "./utils/email";
 
 export function registerRoutes(app: Express): Server {
   // Add body parsing middleware
@@ -17,6 +18,38 @@ export function registerRoutes(app: Express): Server {
       console.log('📦 Request Body:', JSON.stringify(req.body, null, 2));
     }
     next();
+  });
+
+  // Contact form inquiries endpoint
+  app.post("/api/inquiries", async (req, res) => {
+    try {
+      console.log('\n==== NEW INQUIRY SUBMISSION ====');
+      console.log('📨 Processing new inquiry...');
+      console.log('📝 Raw request body:', JSON.stringify(req.body, null, 2));
+
+      // Send email notification
+      const emailSent = await sendContactFormNotification(req.body);
+
+      if (emailSent) {
+        console.log('✅ Email notification sent successfully');
+        res.status(200).json({
+          message: 'Your inquiry has been submitted successfully.'
+        });
+      } else {
+        console.error('❌ Failed to send email notification');
+        res.status(500).json({
+          message: 'Your inquiry was received but we encountered an issue sending the notification.'
+        });
+      }
+
+      console.log('==== END INQUIRY SUBMISSION ====\n');
+    } catch (error) {
+      console.error('💥 Error processing inquiry:', error);
+      res.status(500).json({
+        message: 'Failed to process inquiry',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
   });
 
   // Projects endpoint
@@ -80,7 +113,21 @@ export function registerRoutes(app: Express): Server {
         .values(applicationData)
         .returning();
 
+      // Send email notification
+      const emailSent = await sendContactFormNotification({
+        name: `${applicationData.firstName} ${applicationData.lastName}`,
+        email: applicationData.email,
+        service: 'Job Application',
+        message: `New job application received from ${applicationData.firstName} ${applicationData.lastName}`,
+        company: '' // Change null to empty string to match type
+      });
+
       console.log('✅ Application saved successfully, id:', newApplication[0].id);
+      if (emailSent) {
+        console.log('✅ Email notification sent successfully');
+      } else {
+        console.warn('⚠️ Failed to send email notification');
+      }
       console.log('==== END APPLICATION SUBMISSION ====\n');
 
       res.status(201).json(newApplication[0]);
