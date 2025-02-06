@@ -57,7 +57,9 @@ export default function ProjectShowcase() {
               <CardDescription>{project.category}</CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">{project.description}</p>
+              {project.description && (
+                <p className="text-sm text-gray-600">{project.description}</p>
+              )}
             </CardContent>
           </Card>
         ))}

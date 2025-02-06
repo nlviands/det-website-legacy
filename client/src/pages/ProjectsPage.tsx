@@ -27,7 +27,7 @@ const categories = [
 
 export default function ProjectsPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
-  
+
   const { data: projects, isLoading } = useQuery({
     queryKey: ["/api/projects"],
   });
@@ -111,7 +111,7 @@ export default function ProjectsPage() {
                 <CardDescription>{project.category}</CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-gray-600">{project.description}</p>
+                {/*Removed description p tag*/}
                 <div className="mt-4 text-sm text-gray-500">
                   Completed: {new Date(project.completionDate).toLocaleDateString()}
                 </div>
