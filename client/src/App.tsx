@@ -36,7 +36,7 @@ function App() {
             </Route>
           </Switch>
         </main>
-        <Footer />
+        {location.pathname !== "/contact-form" && <Footer />}
       </div>
       <Toaster />
     </>
