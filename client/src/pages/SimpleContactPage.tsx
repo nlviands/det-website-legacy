@@ -158,7 +158,7 @@ export default function SimpleContactPage() {
       console.log('🎉 Application mutation succeeded:', data);
       toast({
         title: "Success!",
-        description: "Your application has been submitted successfully.",
+        description: "Your contact info has been submitted successfully.",
       });
       form.reset();
       setIsSubmitting(false);
