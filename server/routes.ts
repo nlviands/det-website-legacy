@@ -52,24 +52,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Projects endpoint
-  app.get("/api/projects", async (req, res) => {
-    try {
-      console.log('\n==== FETCHING PROJECTS ====');
-      const allProjects = await db.select().from(projects).execute();
-      console.log('📤 Sending projects data');
-      res.json(allProjects);
-      console.log('✅ Projects data sent successfully');
-      console.log('==== END PROJECTS FETCH ====\n');
-    } catch (error) {
-      console.error('💥 Error fetching projects:', error);
-      res.status(500).json({
-        message: 'Failed to fetch projects',
-        error: error instanceof Error ? error.message : 'Unknown error'
-      });
-    }
-  });
-
+  // Handle job applications
   app.post("/api/applications", async (req, res) => {
     try {
       console.log('\n==== NEW APPLICATION SUBMISSION ====');
@@ -109,17 +92,39 @@ export function registerRoutes(app: Express): Server {
 
       console.log('📦 Prepared application data:', applicationData);
 
+      // Save to database first
       const newApplication = await db.insert(jobApplications)
         .values(applicationData)
         .returning();
 
-      // Send email notification
+      // Send email notification about the new application
       const emailSent = await sendContactFormNotification({
         name: `${applicationData.firstName} ${applicationData.lastName}`,
         email: applicationData.email,
+        company: '', // Empty string for company field
         service: 'Job Application',
-        message: `New job application received from ${applicationData.firstName} ${applicationData.lastName}`,
-        company: '' // Change null to empty string to match type
+        message: `
+New job application received from ${applicationData.firstName} ${applicationData.lastName}
+
+Contact Information:
+- Email: ${applicationData.email}
+- Phone: ${applicationData.phone}
+- Location: ${[applicationData.city, applicationData.state].filter(Boolean).join(', ')}
+
+Education:
+- High School: ${applicationData.highSchool || 'Not specified'}
+- Graduation Year: ${applicationData.graduationYear || 'Not specified'}
+
+Additional Information:
+- Is 18 or older: ${applicationData.isEighteen ? 'Yes' : 'No'}
+- Can work in US: ${applicationData.canWorkInUS ? 'Yes' : 'No'}
+- Has Driver's License: ${applicationData.hasDriverLicense ? 'Yes' : 'No'}
+
+Reference:
+- Name: ${applicationData.reference1Name || 'Not provided'}
+- Phone: ${applicationData.reference1Phone || 'Not provided'}
+- Relationship: ${applicationData.reference1Relationship || 'Not specified'}
+`
       });
 
       console.log('✅ Application saved successfully, id:', newApplication[0].id);
@@ -139,6 +144,25 @@ export function registerRoutes(app: Express): Server {
       });
     }
   });
+
+  // Projects endpoint
+  app.get("/api/projects", async (req, res) => {
+    try {
+      console.log('\n==== FETCHING PROJECTS ====');
+      const allProjects = await db.select().from(projects).execute();
+      console.log('📤 Sending projects data');
+      res.json(allProjects);
+      console.log('✅ Projects data sent successfully');
+      console.log('==== END PROJECTS FETCH ====\n');
+    } catch (error) {
+      console.error('💥 Error fetching projects:', error);
+      res.status(500).json({
+        message: 'Failed to fetch projects',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
 
   // Print all registered routes
   console.log('\n📍 Registered Routes:');

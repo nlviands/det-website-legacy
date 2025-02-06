@@ -12,9 +12,9 @@ mailService.setApiKey(process.env.SENDGRID_API_KEY);
 interface ContactFormData {
   name: string;
   email: string;
-  company: string; // Changed to mandatory
-  message: string;
+  company: string;
   service: string;
+  message: string;
 }
 
 export async function sendContactFormNotification(formData: ContactFormData) {
