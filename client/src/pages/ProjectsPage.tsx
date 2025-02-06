@@ -111,10 +111,11 @@ export default function ProjectsPage() {
                 <CardDescription>{project.category}</CardDescription>
               </CardHeader>
               <CardContent>
-                {/*Removed description p tag*/}
-                <div className="mt-4 text-sm text-gray-500">
-                  Completed: {new Date(project.completionDate).toLocaleDateString()}
-                </div>
+                {project.completionDate && (
+                  <div className="mt-4 text-sm text-gray-500">
+                    Completed: {new Date(project.completionDate).toLocaleDateString()}
+                  </div>
+                )}
               </CardContent>
             </Card>
           ))}

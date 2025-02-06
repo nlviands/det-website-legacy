@@ -28,9 +28,9 @@ export const projects = pgTable("projects", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
   category: text("category").notNull(),
-  description: text("description"),  // Kept nullable
+  description: text("description"),  
   imageUrl: text("image_url").notNull(),
-  completionDate: timestamp("completion_date").notNull(),  // Added back
+  completionDate: timestamp("completion_date"),  
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
 });
