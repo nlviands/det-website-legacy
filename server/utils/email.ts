@@ -27,7 +27,6 @@ export async function sendContactFormNotification(formData: ContactFormData) {
       name: formData.name,
       email: formData.email,
       service: formData.service,
-      company: formData.company || 'Not provided',
       messageLength: formData.message?.length
     });
 
@@ -37,14 +36,17 @@ export async function sendContactFormNotification(formData: ContactFormData) {
       throw new Error('Invalid SendGrid API key format');
     }
 
-    const htmlContent = `
+    // Determine if this is a job application or regular contact form
+    const isJobApplication = formData.service === 'Job Application';
+
+    const htmlContent = isJobApplication ? formData.message : `
       <h2>New Contact Form Submission</h2>
       <p>A new contact form has been submitted on the DET website.</p>
       <h3>Contact Details:</h3>
       <ul>
         <li><strong>Name:</strong> ${formData.name}</li>
         <li><strong>Email:</strong> ${formData.email}</li>
-        <li><strong>Company:</strong> ${formData.company || 'Not provided'}</li>
+        ${formData.company ? `<li><strong>Company:</strong> ${formData.company}</li>` : ''}
         <li><strong>Service Requested:</strong> ${formData.service}</li>
       </ul>
       <h3>Message:</h3>
@@ -58,9 +60,10 @@ export async function sendContactFormNotification(formData: ContactFormData) {
         name: 'DET Website'
       },
       replyTo: formData.email,
-      subject: 'New Contact Form Submission',
+      subject: isJobApplication ? 'New Job Application Received' : 'New Contact Form Submission',
       html: htmlContent,
-      text: `New Contact Form Submission\n\nName: ${formData.name}\nEmail: ${formData.email}\nCompany: ${formData.company || 'Not provided'}\nService: ${formData.service}\n\nMessage:\n${formData.message}`
+      text: isJobApplication ? formData.message : 
+        `New Contact Form Submission\n\nName: ${formData.name}\nEmail: ${formData.email}${formData.company ? `\nCompany: ${formData.company}` : ''}\nService: ${formData.service}\n\nMessage:\n${formData.message}`
     };
 
     console.log('🚀 Sending email with configuration:', {

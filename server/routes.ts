@@ -101,7 +101,6 @@ export function registerRoutes(app: Express): Server {
       const emailSent = await sendContactFormNotification({
         name: `${applicationData.firstName} ${applicationData.lastName}`,
         email: applicationData.email,
-        company: '', // Empty string for company field
         service: 'Job Application',
         message: `
 New job application received from ${applicationData.firstName} ${applicationData.lastName}
