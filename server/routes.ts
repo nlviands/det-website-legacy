@@ -20,38 +20,6 @@ export function registerRoutes(app: Express): Server {
     next();
   });
 
-  // Contact form inquiries endpoint
-  app.post("/api/inquiries", async (req, res) => {
-    try {
-      console.log('\n==== NEW INQUIRY SUBMISSION ====');
-      console.log('📨 Processing new inquiry...');
-      console.log('📝 Raw request body:', JSON.stringify(req.body, null, 2));
-
-      // Send email notification
-      const emailSent = await sendContactFormNotification(req.body);
-
-      if (emailSent) {
-        console.log('✅ Email notification sent successfully');
-        res.status(200).json({
-          message: 'Your inquiry has been submitted successfully.'
-        });
-      } else {
-        console.error('❌ Failed to send email notification');
-        res.status(500).json({
-          message: 'Your inquiry was received but we encountered an issue sending the notification.'
-        });
-      }
-
-      console.log('==== END INQUIRY SUBMISSION ====\n');
-    } catch (error) {
-      console.error('💥 Error processing inquiry:', error);
-      res.status(500).json({
-        message: 'Failed to process inquiry',
-        error: error instanceof Error ? error.message : 'Unknown error'
-      });
-    }
-  });
-
   // Handle job applications
   app.post("/api/applications", async (req, res) => {
     try {
@@ -99,31 +67,22 @@ export function registerRoutes(app: Express): Server {
 
       // Send email notification about the new application
       const emailSent = await sendContactFormNotification({
-        name: `${applicationData.firstName} ${applicationData.lastName}`,
+        firstName: applicationData.firstName,
+        lastName: applicationData.lastName,
         email: applicationData.email,
-        service: 'Job Application',
-        message: `
-New job application received from ${applicationData.firstName} ${applicationData.lastName}
-
-Contact Information:
-- Email: ${applicationData.email}
-- Phone: ${applicationData.phone}
-- Location: ${[applicationData.city, applicationData.state].filter(Boolean).join(', ')}
-
-Education:
-- High School: ${applicationData.highSchool || 'Not specified'}
-- Graduation Year: ${applicationData.graduationYear || 'Not specified'}
-
-Additional Information:
-- Is 18 or older: ${applicationData.isEighteen ? 'Yes' : 'No'}
-- Can work in US: ${applicationData.canWorkInUS ? 'Yes' : 'No'}
-- Has Driver's License: ${applicationData.hasDriverLicense ? 'Yes' : 'No'}
-
-Reference:
-- Name: ${applicationData.reference1Name || 'Not provided'}
-- Phone: ${applicationData.reference1Phone || 'Not provided'}
-- Relationship: ${applicationData.reference1Relationship || 'Not specified'}
-`
+        phone: applicationData.phone,
+        address: applicationData.address || undefined,
+        city: applicationData.city || undefined,
+        state: applicationData.state || undefined,
+        zipCode: applicationData.zipCode || undefined,
+        highSchool: applicationData.highSchool || undefined,
+        graduationYear: applicationData.graduationYear || undefined,
+        isEighteen: applicationData.isEighteen as "yes" | "no" | undefined,
+        canWorkInUS: applicationData.canWorkInUS as "yes" | "no" | undefined,
+        hasDriverLicense: applicationData.hasDriverLicense as "yes" | "no" | undefined,
+        reference1Name: applicationData.reference1Name || undefined,
+        reference1Phone: applicationData.reference1Phone || undefined,
+        reference1Relationship: applicationData.reference1Relationship || undefined
       });
 
       console.log('✅ Application saved successfully, id:', newApplication[0].id);
@@ -161,7 +120,6 @@ Reference:
       });
     }
   });
-
 
   // Print all registered routes
   console.log('\n📍 Registered Routes:');

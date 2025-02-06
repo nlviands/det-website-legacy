@@ -10,11 +10,22 @@ const mailService = new MailService();
 mailService.setApiKey(process.env.SENDGRID_API_KEY);
 
 interface ContactFormData {
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
-  company?: string; // Optional for contact form
-  service: string;
-  message: string;
+  phone: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  zipCode?: string;
+  highSchool?: string;
+  graduationYear?: string;
+  isEighteen?: "yes" | "no";
+  canWorkInUS?: "yes" | "no";
+  hasDriverLicense?: "yes" | "no";
+  reference1Name?: string;
+  reference1Phone?: string;
+  reference1Relationship?: string;
 }
 
 export async function sendContactFormNotification(formData: ContactFormData) {
@@ -24,10 +35,10 @@ export async function sendContactFormNotification(formData: ContactFormData) {
     console.log('📫 Recipient:', 'info@detech.org');
     console.log('↩️ Reply-To:', formData.email);
     console.log('📝 Form Data:', {
-      name: formData.name,
+      firstName: formData.firstName,
+      lastName: formData.lastName,
       email: formData.email,
-      service: formData.service,
-      messageLength: formData.message?.length
+      phone: formData.phone
     });
 
     // First verify the API key is valid
@@ -36,21 +47,38 @@ export async function sendContactFormNotification(formData: ContactFormData) {
       throw new Error('Invalid SendGrid API key format');
     }
 
-    // Determine if this is a job application or regular contact form
-    const isJobApplication = formData.service === 'Job Application';
-
-    const htmlContent = isJobApplication ? formData.message : `
-      <h2>New Contact Form Submission</h2>
-      <p>A new contact form has been submitted on the DET website.</p>
+    const htmlContent = `
+      <h2>New Application Submission</h2>
+      <p>A new application has been submitted on the DET website.</p>
       <h3>Contact Details:</h3>
       <ul>
-        <li><strong>Name:</strong> ${formData.name}</li>
+        <li><strong>Name:</strong> ${formData.firstName} ${formData.lastName}</li>
         <li><strong>Email:</strong> ${formData.email}</li>
-        ${formData.company ? `<li><strong>Company:</strong> ${formData.company}</li>` : ''}
-        <li><strong>Service Requested:</strong> ${formData.service}</li>
+        <li><strong>Phone:</strong> ${formData.phone}</li>
+        ${formData.address ? `<li><strong>Address:</strong> ${formData.address}</li>` : ''}
+        ${formData.city ? `<li><strong>City:</strong> ${formData.city}</li>` : ''}
+        ${formData.state ? `<li><strong>State:</strong> ${formData.state}</li>` : ''}
+        ${formData.zipCode ? `<li><strong>ZIP Code:</strong> ${formData.zipCode}</li>` : ''}
       </ul>
-      <h3>Message:</h3>
-      <p>${formData.message}</p>
+      <h3>Education:</h3>
+      <ul>
+        ${formData.highSchool ? `<li><strong>High School:</strong> ${formData.highSchool}</li>` : ''}
+        ${formData.graduationYear ? `<li><strong>Graduation Year:</strong> ${formData.graduationYear}</li>` : ''}
+      </ul>
+      <h3>Additional Information:</h3>
+      <ul>
+        ${formData.isEighteen ? `<li><strong>18 or older:</strong> ${formData.isEighteen}</li>` : ''}
+        ${formData.canWorkInUS ? `<li><strong>Can work in US:</strong> ${formData.canWorkInUS}</li>` : ''}
+        ${formData.hasDriverLicense ? `<li><strong>Has driver's license:</strong> ${formData.hasDriverLicense}</li>` : ''}
+      </ul>
+      ${formData.reference1Name ? `
+      <h3>Reference:</h3>
+      <ul>
+        <li><strong>Name:</strong> ${formData.reference1Name}</li>
+        ${formData.reference1Phone ? `<li><strong>Phone:</strong> ${formData.reference1Phone}</li>` : ''}
+        ${formData.reference1Relationship ? `<li><strong>Relationship:</strong> ${formData.reference1Relationship}</li>` : ''}
+      </ul>
+      ` : ''}
     `;
 
     const msg = {
@@ -60,10 +88,34 @@ export async function sendContactFormNotification(formData: ContactFormData) {
         name: 'DET Website'
       },
       replyTo: formData.email,
-      subject: isJobApplication ? 'New Job Application Received' : 'New Contact Form Submission',
+      subject: 'New Application Submission',
       html: htmlContent,
-      text: isJobApplication ? formData.message : 
-        `New Contact Form Submission\n\nName: ${formData.name}\nEmail: ${formData.email}${formData.company ? `\nCompany: ${formData.company}` : ''}\nService: ${formData.service}\n\nMessage:\n${formData.message}`
+      text: `
+New Application Submission
+
+Contact Details:
+- Name: ${formData.firstName} ${formData.lastName}
+- Email: ${formData.email}
+- Phone: ${formData.phone}
+${formData.address ? `- Address: ${formData.address}` : ''}
+${formData.city ? `- City: ${formData.city}` : ''}
+${formData.state ? `- State: ${formData.state}` : ''}
+${formData.zipCode ? `- ZIP Code: ${formData.zipCode}` : ''}
+
+Education:
+${formData.highSchool ? `- High School: ${formData.highSchool}` : ''}
+${formData.graduationYear ? `- Graduation Year: ${formData.graduationYear}` : ''}
+
+Additional Information:
+${formData.isEighteen ? `- 18 or older: ${formData.isEighteen}` : ''}
+${formData.canWorkInUS ? `- Can work in US: ${formData.canWorkInUS}` : ''}
+${formData.hasDriverLicense ? `- Has driver's license: ${formData.hasDriverLicense}` : ''}
+
+${formData.reference1Name ? `Reference:
+- Name: ${formData.reference1Name}
+${formData.reference1Phone ? `- Phone: ${formData.reference1Phone}` : ''}
+${formData.reference1Relationship ? `- Relationship: ${formData.reference1Relationship}` : ''}` : ''}
+      `
     };
 
     console.log('🚀 Sending email with configuration:', {
