@@ -7,8 +7,10 @@ export const AdminRoute = ({ children }: { children: React.ReactNode }) => {
   const isAuthenticated = useIsAuthenticated();
 
   if (!isAuthenticated) {
-    instance.loginRedirect();
-    return null;
+    instance.loginPopup().catch((error) => {
+      console.error("Login failed:", error);
+    });
+    return <div>Authenticating...</div>;
   }
 
   return <>{children}</>;
