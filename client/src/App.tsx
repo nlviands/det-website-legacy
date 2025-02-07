@@ -29,6 +29,7 @@ function App() {
                 <SimpleContactPage />
               </div>
             </Route>
+            <Route path="/admin" component={AdminPage} />
             <Route>
               <div className="container mx-auto px-4 py-16 text-center">
                 <h1 className="text-4xl font-bold mb-4">404 - Page Not Found</h1>
