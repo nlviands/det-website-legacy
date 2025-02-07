@@ -3,7 +3,7 @@ import { Configuration, LogLevel } from "@azure/msal-browser";
 
 export const msalConfig: Configuration = {
   auth: {
-    clientId: process.env.AZURE_CLIENT_ID || "",
+    clientId: "18784798-ac13-456f-943a-5b9d17b84a7e",
     authority: `https://login.microsoftonline.com/${process.env.AZURE_TENANT_ID}`,
     redirectUri: `${window.location.origin}/admin`,
   },
