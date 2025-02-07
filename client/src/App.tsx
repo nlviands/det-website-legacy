@@ -8,6 +8,7 @@ import ProjectsPage from "./pages/ProjectsPage";
 import CareersPage from "./pages/CareersPage";
 import ContactPage from "./pages/ContactPage";
 import SimpleContactPage from "./pages/SimpleContactPage";
+import AdminPage from "./pages/AdminPage";
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 
