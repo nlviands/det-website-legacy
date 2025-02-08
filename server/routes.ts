@@ -121,6 +121,41 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Groups management endpoints
+  app.get("/api/groups", async (req, res) => {
+    try {
+      const allGroups = await db.select().from(groups);
+      res.json(allGroups);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch groups" });
+    }
+  });
+
+  app.post("/api/groups", async (req, res) => {
+    try {
+      const { name, description } = req.body;
+      const newGroup = await db.insert(groups)
+        .values({ name, description })
+        .returning();
+      res.status(201).json(newGroup[0]);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create group" });
+    }
+  });
+
+  app.post("/api/user-groups", async (req, res) => {
+    try {
+      const { userId, groupId } = req.body;
+      const newUserGroup = await db.insert(userGroups)
+        .values({ userId, groupId })
+        .returning();
+      res.status(201).json(newUserGroup[0]);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to assign user to group" });
+    }
+  });
+
+
   // Print all registered routes
   console.log('\n📍 Registered Routes:');
   app._router.stack.forEach((middleware: any) => {
