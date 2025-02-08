@@ -43,22 +43,5 @@ export const selectJobApplicationSchema = createSelectSchema(jobApplications);
 export const insertProjectSchema = createInsertSchema(projects);
 export const selectProjectSchema = createSelectSchema(projects);
 
-export const groups = pgTable("groups", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  description: text("description"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow()
-});
-
-export const userGroups = pgTable("user_groups", {
-  id: serial("id").primaryKey(),
-  userId: text("user_id").notNull(),
-  groupId: serial("group_id").references(() => groups.id),
-  createdAt: timestamp("created_at").defaultNow()
-});
-
 export type JobApplication = typeof jobApplications.$inferSelect;
 export type Project = typeof projects.$inferSelect;
-export type Group = typeof groups.$inferSelect;
-export type UserGroup = typeof userGroups.$inferSelect;

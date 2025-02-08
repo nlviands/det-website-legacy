@@ -1,28 +1,10 @@
-
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useIsAuthenticated, useMsal } from "@azure/msal-react";
 import { loginRequest } from "@/lib/auth";
 
 export const AdminRoute = ({ children }: { children: React.ReactNode }) => {
-  const { instance, accounts } = useMsal();
+  const { instance } = useMsal();
   const isAuthenticated = useIsAuthenticated();
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  useEffect(() => {
-    const checkAdmin = async () => {
-      if (isAuthenticated && accounts[0]) {
-        try {
-          const response = await fetch(`/api/user-groups?userId=${accounts[0].localAccountId}`);
-          const userGroups = await response.json();
-          setIsAdmin(userGroups.some(ug => ug.groupId === 1)); // Assuming group ID 1 is admin
-        } catch (error) {
-          console.error("Failed to check admin status:", error);
-          setIsAdmin(false);
-        }
-      }
-    };
-    checkAdmin();
-  }, [isAuthenticated, accounts]);
 
   const handleLogin = () => {
     instance.loginPopup(loginRequest).catch((error) => {
@@ -45,14 +27,6 @@ export const AdminRoute = ({ children }: { children: React.ReactNode }) => {
         >
           Sign in with Microsoft
         </button>
-      </div>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <p className="text-red-600">You do not have admin access.</p>
       </div>
     );
   }
