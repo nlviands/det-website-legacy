@@ -1,4 +1,3 @@
-
 import React from "react";
 import { useIsAuthenticated, useMsal } from "@azure/msal-react";
 import { loginRequest } from "@/lib/auth";
@@ -6,32 +5,21 @@ import { loginRequest } from "@/lib/auth";
 export const AdminRoute = ({ children }: { children: React.ReactNode }) => {
   const { instance } = useMsal();
   const isAuthenticated = useIsAuthenticated();
-  const [loginAttempted, setLoginAttempted] = React.useState(false);
 
-  React.useEffect(() => {
-    const attemptLogin = async () => {
-      if (!isAuthenticated && !loginAttempted) {
-        setLoginAttempted(true);
-        try {
-          await instance.loginPopup(loginRequest);
-        } catch (error) {
-          console.error("Login failed:", error);
-          setLoginAttempted(false);
-        }
-      }
-    };
-    
-    attemptLogin();
-  }, [isAuthenticated, instance, loginAttempted]);
+  const handleLogin = () => {
+    instance.loginPopup(loginRequest).catch((error) => {
+      console.error("Login failed:", error);
+    });
+  };
 
   if (!isAuthenticated) {
     return (
-      <div className="p-4">
+      <div className="flex items-center justify-center min-h-screen">
         <button 
-          onClick={() => setLoginAttempted(false)} 
-          className="bg-blue-500 text-white px-4 py-2 rounded"
+          onClick={handleLogin}
+          className="px-6 py-3 text-white bg-blue-600 rounded-md hover:bg-blue-700"
         >
-          Click here to login with Microsoft
+          Sign in with Microsoft
         </button>
       </div>
     );
