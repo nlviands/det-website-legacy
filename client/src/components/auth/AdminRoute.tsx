@@ -7,12 +7,12 @@ export const AdminRoute = ({ children }: { children: React.ReactNode }) => {
   const isAuthenticated = useIsAuthenticated();
 
   if (!isAuthenticated) {
-    instance.loginRedirect({
+    instance.loginPopup({
       scopes: ["User.Read"]
     }).catch((error) => {
       console.error("Login failed:", error);
     });
-    return <div>Redirecting to login...</div>;
+    return <div>Opening login popup...</div>;
   }
 
   return <>{children}</>;
