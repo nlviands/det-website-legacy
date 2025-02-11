@@ -1,7 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { db } from "@db";
-import { jobApplications, projects } from "@db/schema";
+import { jobApplications, projects, employees } from "@db/schema";
+import { graphService } from "./services/graphService";
 import express from "express";
 import { sendContactFormNotification } from "./utils/email";
 
@@ -122,6 +123,43 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Print all registered routes
+  // Employee sync endpoint
+  app.post("/api/admin/sync-employees", async (req, res) => {
+    try {
+      const azureUsers = await graphService.getUsers();
+      
+      for (const user of azureUsers) {
+        await db
+          .insert(employees)
+          .values({
+            azureId: user.id,
+            displayName: user.displayName,
+            email: user.mail,
+            department: user.department,
+            jobTitle: user.jobTitle
+          })
+          .onConflictDoUpdate({
+            target: employees.azureId,
+            set: {
+              displayName: user.displayName,
+              email: user.mail,
+              department: user.department,
+              jobTitle: user.jobTitle,
+              updatedAt: new Date()
+            }
+          });
+      }
+      
+      res.json({ message: "Employees synced successfully" });
+    } catch (error) {
+      console.error('Error syncing employees:', error);
+      res.status(500).json({
+        message: 'Failed to sync employees',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   console.log('\n📍 Registered Routes:');
   app._router.stack.forEach((middleware: any) => {
     if (middleware.route) {

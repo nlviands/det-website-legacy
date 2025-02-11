@@ -44,4 +44,18 @@ export const insertProjectSchema = createInsertSchema(projects);
 export const selectProjectSchema = createSelectSchema(projects);
 
 export type JobApplication = typeof jobApplications.$inferSelect;
+export const employees = pgTable("employees", {
+  id: serial("id").primaryKey(),
+  azureId: text("azure_id").notNull().unique(),
+  displayName: text("display_name").notNull(),
+  email: text("email").notNull(),
+  department: text("department"),
+  jobTitle: text("job_title"),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
 export type Project = typeof projects.$inferSelect;
+export type Employee = typeof employees.$inferSelect;
+
+export const insertEmployeeSchema = createInsertSchema(employees);
+export const selectEmployeeSchema = createSelectSchema(employees);
