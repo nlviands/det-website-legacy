@@ -124,6 +124,19 @@ export function registerRoutes(app: Express): Server {
 
   // Print all registered routes
   // Employee sync endpoint
+  app.get("/api/admin/employees", async (req, res) => {
+    try {
+      const allEmployees = await db.select().from(employees);
+      res.json(allEmployees);
+    } catch (error) {
+      console.error('Error fetching employees:', error);
+      res.status(500).json({
+        message: 'Failed to fetch employees',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   app.post("/api/admin/sync-employees", async (req, res) => {
     try {
       const azureUsers = await graphService.getUsers();
