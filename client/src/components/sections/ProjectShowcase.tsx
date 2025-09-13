@@ -45,7 +45,7 @@ export default function ProjectShowcase() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {projects?.map((project: any) => (
+        {(projects as any[])?.map((project: any) => (
           <Card key={project.id} className="overflow-hidden">
             <img
               src={project.imageUrl}
